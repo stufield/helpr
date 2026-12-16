@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `%[[%` now errors if `y` does not select exactly 1 value of the same type from each element of a list (it dropped missing elements and spliced longer ones, so the result was out of line with `x`; mixed types were coerced), and returns `NULL` for an empty list.
 * `is_logspace()` now errors if `x` has no non-missing values; it returned `NA`, which failed in `if()` calls. The docs and tests for `is_monotonic()` and `is_int_vec()` now state how ties, `NA`, and infinite values are handled; their behavior is unchanged.
 * `rep_lgl()` no longer warns for an empty or all-`NA` numeric vector (still `FALSE`), is now `TRUE` for `c(Inf, Inf)`, and is `FALSE` for `character(0)`, which was `TRUE`, unlike the other classes. The docs now state how `NA` is handled.
 * `calc_ccc()` now errors for missing values and for fewer than 3 pairs; it returned `NA` for every element, or `NaN` limits. `fit_gauss()` now errors with a clear message for non-numeric `x`, no non-missing values, fewer than 3 values (robust fit), and `x` with no spread (MAD and IQR of 0); these gave obscure errors from `nls()`. Use `mad = TRUE` for estimates with no spread.

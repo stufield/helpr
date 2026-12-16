@@ -123,6 +123,8 @@ NULL
 #'   of `n` elements of a list or data frame,
 #'   returning either a vector of length `n`
 #'   or a single row data frame with `n` columns.
+#'   For a list, `y` must select exactly 1 value of the same type from
+#'   each element, else an error (the result is `NULL` for an empty list).
 #'   More efficient alias for `purrr::map_*(x, y)`.
 #'
 #' @export
@@ -131,9 +133,25 @@ NULL
   if ( inherits(x, "data.frame") ) {
     x[y, ]
   } else {
-    vals <- vapply(x, typeof, "")
-    stopifnot(length(unique(vals)) == 1L)  # ensure type stable; no coercion
-    unlist(lapply(x, `[[`, i = y))
+    res <- lapply(x, `[[`, i = y)
+    if ( length(res) == 0L ) {
+      return(NULL)   # nothing to extract; was an obscure `stopifnot()` error
+    }
+    # Exactly 1 value per element, as `purrr::map_*()`. `unlist()` dropped a
+    # missing (`NULL`) element or spliced a longer one, so the result was
+    # silently shorter or longer than `x`, and out of line with it.
+    bad <- which(lengths(res) != 1L)
+    if ( length(bad) > 0L ) {
+      stop("`y` must select exactly 1 value from each element of `x`. ",
+           "Problem with element(s): ", value(bad), ".", call. = FALSE)
+    }
+    # ensure type stable; no coercion. The *extracted* values are compared,
+    # the types of the elements of `x` were, so a mix was coerced by `unlist()`
+    if ( length(unique(vapply(res, typeof, ""))) != 1L ) {
+      stop("The values selected by `y` must all have the same type.",
+           call. = FALSE)
+    }
+    unlist(res)
   }
 }
 
