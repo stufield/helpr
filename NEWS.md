@@ -6,6 +6,8 @@
 
 ## Minor improvements and fixes
 
+* `info_dir()` now returns a zero-row `tibble` with the usual columns for an empty directory; it returned `character(0)`.
+* `ls_dir()` now errors if `dir` is not a single path. A vector of directories returned only the first directory's paths with their prefix.
 * The `/` and `+` operators on `helpr_path` objects now give `NA` for a missing part (`"a/NA"` before) and a zero-length path for a zero-length part (`"a/"` before), as `helpr_path()` does.
 * `format()` and `print()` of `helpr_bytes` no longer give `"512NA"` for a size below 1 or `"NaNNA"` (with a warning) for a negative size. The internal `units` vector, which masked `base::units()` inside the package, is renamed `byte_units`.
 * `logit()` and `expit()` are about 30 times faster for a single value, as they no longer open a `sink()` and a connection on every call.

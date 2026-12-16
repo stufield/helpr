@@ -406,3 +406,44 @@ test_that("the `/` and `+` operators join, recycle, and expand `~`", {
   expect_path_equal(p / c("b", "c"), c("a/b", "a/c"))
   expect_path_equal(as_helpr_path("~") / "x", file.path(path.expand("~"), "x"))
 })
+
+test_that("`info_dir()` of an empty directory is a zero-row tibble", {
+  # was `character(0)`, unlike a non-empty directory
+  empty <- withr::local_tempdir()
+  out   <- info_dir(empty)
+  full  <- info_dir()
+  expect_s3_class(out, "tbl_df")
+  expect_equal(dim(out), c(0L, 9L))
+  expect_named(out, names(full))
+  expect_equal(unname(lapply(out, class)), unname(lapply(full, class)))
+  expect_equal(nrow(out), 0L)
+  expect_length(out$size, 0L)
+})
+
+test_that("`ls_dir()` needs a single directory", {
+  msg <- "`dir` must be a single directory path."
+  expect_error(ls_dir(c(".", "R")), msg, fixed = TRUE)
+  expect_error(ls_dir(character(0)), msg, fixed = TRUE)
+  expect_error(ls_dir(NA_character_), msg, fixed = TRUE)
+  expect_error(ls_dir(1), msg, fixed = TRUE)
+})
+
+test_that("`ls_dir()` prefixes the directory, except for '.'", {
+  d <- withr::local_tempdir()
+  file.create(file.path(d, c("b.txt", "A.txt", ".hid")))
+  x <- ls_dir(d)
+  expect_true(all(startsWith(unclass(x), as_helpr_path(d))))
+  # "C" collation: upper case before lower case
+  expect_equal(basename(x), c("A.txt", "b.txt"))
+  expect_equal(basename(ls_dir(d, all = TRUE))[1L], ".hid")
+  expect_equal(basename(ls_dir(d, regexp = "^b")), "b.txt")
+  withr::with_dir(d, expect_equal(unclass(ls_dir()), c(A.txt = "A.txt", b.txt = "b.txt"),
+                                  ignore_attr = TRUE))
+  expect_length(ls_dir(file.path(d, "nope")), 0L)
+})
+
+test_that("`ls_dir()` restores the collation locale", {
+  before <- Sys.getlocale("LC_COLLATE")
+  ls_dir()
+  expect_equal(Sys.getlocale("LC_COLLATE"), before)
+})
