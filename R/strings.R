@@ -63,8 +63,19 @@ NULL
 #' @export
 pad <- function(x, width, side = c("right", "left", "both")) {
   side <- match.arg(side)
-  just <- switch(side, right = "left", left = "right", both = "centre")
-  encodeString(x, width = width, justify = just)
+  x <- as.character(x)
+  # Pad by display width (a wide, e.g. CJK, character counts as 2). This
+  # replaced `encodeString()`, which also *escapes* the string: "a\nb"
+  # came back as the 4 characters `a\nb`, a backslash was doubled, and `NA`
+  # became "<NA>". Now `x` is returned as is, and `NA` stays `NA`.
+  if ( length(x) == 0L ) {
+    return(character(0))   # `paste0()` would give ""
+  }
+  gap   <- pmax(width - nchar(x, type = "width"), 0L)
+  left  <- switch(side, right = 0L, left = gap, both = gap %/% 2L)
+  res   <- paste0(strrep(" ", left), x, strrep(" ", gap - left))
+  res[is.na(x)] <- NA_character_
+  res
 }
 
 #' @describeIn strings
