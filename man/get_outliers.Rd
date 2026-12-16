@@ -13,7 +13,10 @@ get_outliers(
 )
 }
 \arguments{
-\item{x}{`numeric(n). A vector of values to evaluate.}
+\item{x}{\code{numeric(n)}. A vector of values to evaluate. The fold-change
+criterion of the non-parametric method assumes positive values
+(e.g. RFU, counts), as it uses \code{x / median(x)}; it is not
+meaningful for values around or below zero.}
 
 \item{n_sigma}{\code{numeric(1)}. The the number of standard
 deviations from the mean a \code{n_sigma} threshold for outliers.
