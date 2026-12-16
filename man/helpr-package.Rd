@@ -6,7 +6,7 @@
 \alias{helpr-package}
 \title{helpr: Helper Utilities for R}
 \description{
-The helpr package contains numerous helpers, wrappers, and utilities used throughout the my analysis suite. It intentionally favors base R over higher level *tidyverse* to minimize imports.
+The helpr package contains numerous helpers, wrappers, and utilities used throughout my analysis suite. It intentionally favors base R over higher level *tidyverse* to minimize imports.
 }
 \seealso{
 Useful links:
