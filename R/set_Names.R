@@ -43,6 +43,13 @@ set_Names <- function(x, nms = x, ...) {
     }
   }
 
+  # zero-length names gave all-`NA` names via `rep_len()`; to remove names
+  # use `nms = NULL`
+  if ( length(nms) == 0L && length(x) > 0L ) {
+    stop("`nms` must not have length zero; use `NULL` to remove names.",
+         call. = FALSE)
+  }
+
   if (  length(nms) != length(x) ) {
     nms <- rep_len(nms, length(x))
   }
