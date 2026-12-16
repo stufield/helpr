@@ -48,3 +48,31 @@ test_that("`enrich_test()` S3 methods dispatch correctly", {
   # S3 print
   expect_snapshot(x)
 })
+
+test_that("`enrich_test()` list needs exactly the 4 names", {
+  msg <- "List must be *named* with: 'n11', 'n1_', 'n_1', 'n'"
+  # a misspelt name was silently `NULL`, so the counts were recycled
+  expect_error(enrich_test(list(n11 = 4, n1_ = 7, n_1 = 6, nn = 20)), msg,
+               fixed = TRUE)
+  expect_error(enrich_test(list(n11 = 4, n1_ = 7, n_1 = 6, n11 = 20)), msg,
+               fixed = TRUE)
+  expect_error(enrich_test(list(a = 1, b = 2, c = 3, d = 4)), msg, fixed = TRUE)
+  # order does not matter
+  expect_equal(enrich_test(c_list[c("n", "n_1", "n1_", "n11")]), x)
+})
+
+test_that("`enrich_test()` requires non-negative whole counts, no NA", {
+  msg <- "must contain non-negative whole numbers"
+  expect_error(enrich_test(matrix(c(-1, 2, 3, 4), 2L)), msg, fixed = TRUE)
+  expect_error(enrich_test(matrix(c(NA, 2, 3, 4), 2L)), msg, fixed = TRUE)
+  expect_error(enrich_test(matrix(c(1.5, 2, 3, 4), 2L)), msg, fixed = TRUE)
+  expect_error(enrich_test(matrix(letters[1:4], 2L)), msg, fixed = TRUE)
+  # an inconsistent list gives a negative cell
+  expect_error(enrich_test(list(n11 = 9, n1_ = 7, n_1 = 6, n = 20)), msg,
+               fixed = TRUE)
+})
+
+test_that("`enrich_test()` accepts a count of zero and integer counts", {
+  expect_no_error(enrich_test(matrix(c(0L, 2L, 3L, 4L), 2L)))
+  expect_no_error(enrich_test(matrix(c(4, 0, 0, 4), 2L)))
+})

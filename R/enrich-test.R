@@ -63,16 +63,19 @@ enrich_test.list <- function(x, ...) {
 
   stopifnot("`x` must be a list of length 4." = length(x) == 4L)
 
-  if ( is.null(names(x)) ) {
+  req <- c("n11", "n1_", "n_1", "n")
+  # all 4 names, exactly; a misspelt name was `NULL` (via `$`, which also
+  # partial matches), so `matrix()` silently recycled the other values
+  if ( is.null(names(x)) || !setequal(names(x), req) ) {
     stop(
-      "List must be *named* with: ", value(c("n11", "n1_", "n_1", "n")),
+      "List must be *named* with: ", value(req),
       call. = FALSE)
   }
 
-  n11 <- x$n11
-  n1_ <- x$n1_
-  n_1 <- x$n_1
-  n   <- x$n
+  n11 <- x[["n11"]]
+  n1_ <- x[["n1_"]]
+  n_1 <- x[["n_1"]]
+  n   <- x[["n"]]
   n2_ <- n - n1_
   m <- matrix(c(n11, n_1 - n11, n1_ - n11, n2_ - (n_1 - n11)), ncol = 2L)
   enrich_test(m, ...)
@@ -90,6 +93,12 @@ enrich_test.data.frame <- function(x, ...) {
 enrich_test.matrix <- function(x, ...) {
 
   stopifnot("`x` must be a 2x2 matrix." = identical(dim(x), c(2L, 2L)))
+  # negative, missing, or fractional counts gave "attempt to select less
+  # than one element" or "NA/NaN argument" from `dhyper()` indexing
+  if ( !is.numeric(x) || anyNA(x) || any(x < 0) || any(x != round(x)) ) {
+    stop("`x` must contain non-negative whole numbers (counts), ",
+         "without missing values.", call. = FALSE)
+  }
 
   n11 <- x[1L, 1L]
   n1_ <- sum(x[1L, ])
