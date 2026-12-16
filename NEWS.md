@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `pad()` no longer escapes its input (a newline became the 2 characters `\n` and a backslash was doubled) and keeps `NA` as `NA` (was `"<NA>"`). `show_symbols()` therefore prints the ASCII mustache correctly as `/\/`, not `/\\/`.
 * `info_dir()` now returns a zero-row `tibble` with the usual columns for an empty directory; it returned `character(0)`.
 * `ls_dir()` now errors if `dir` is not a single path. A vector of directories returned only the first directory's paths with their prefix.
 * The `/` and `+` operators on `helpr_path` objects now give `NA` for a missing part (`"a/NA"` before) and a zero-length path for a zero-length part (`"a/"` before), as `helpr_path()` does.

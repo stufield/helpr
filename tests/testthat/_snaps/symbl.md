@@ -464,7 +464,7 @@
     dquote_right            "  
     squote_left             '  
     squote_right            '  
-    mustache             /\\/  
+    mustache              /\/  
     fancy_question_mark   (?)  
 
 ---
@@ -505,7 +505,7 @@
     checkbox_off          [ ]  dquote_right            "  
     checkbox_circle_on    (x)  squote_left             '  
     checkbox_circle_off   ( )  squote_right            '  
-    neq                    !=  mustache             /\\/  
+    neq                    !=  mustache              /\/  
     geq                    >=  fancy_question_mark   (?)  
 
 ---
@@ -532,7 +532,7 @@
     continue                ~  lower_block_3           _  dquote_right            "  
     pointer                 >  lower_block_4           =  squote_left             '  
     info                    i  lower_block_5           =  squote_right            '  
-    warning                 !  lower_block_6           *  mustache             /\\/  
+    warning                 !  lower_block_6           *  mustache              /\/  
     menu                    =  lower_block_7           #  fancy_question_mark   (?)  
     smiley                 :)  lower_block_8           #    
     heart                  <3  full_block              #    
@@ -556,6 +556,6 @@
     bullet                  *  checkbox_off          [ ]  sup_0                   0  dquote_right            "  
     dot                     .  checkbox_circle_on    (x)  sup_1                   1  squote_left             '  
     line                    -  checkbox_circle_off   ( )  sup_2                   2  squote_right            '  
-    double_line             =  neq                    !=  sup_3                   3  mustache             /\\/  
+    double_line             =  neq                    !=  sup_3                   3  mustache              /\/  
     ellipsis              ...  geq                    >=  sup_4                   4  fancy_question_mark   (?)  
 
