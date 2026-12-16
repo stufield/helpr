@@ -20,3 +20,19 @@ test_that("give_praise() is silenced with `signal.quiet` option", {
     withr::with_options(c(signal.quiet = TRUE), give_praise())
   )
 })
+
+test_that("give_praise() does nothing in an interactive session", {
+  testthat::local_mocked_bindings(interactive = function() TRUE, .package = "base")
+  expect_silent(res <- give_praise())
+  expect_null(res)
+  expect_invisible(give_praise())
+})
+
+test_that("give_praise() praise has the form 'Exclamation! You are adjective!'", {
+  withr::local_options(list(signal.quiet = FALSE))
+  out <- capture.output(withr::with_seed(1, give_praise()))
+  expect_match(rm_style(out), "^[A-Z][^!]*! You are [^!]+!$")
+  # a different seed gives a different praise
+  out2 <- capture.output(withr::with_seed(2, give_praise()))
+  expect_false(identical(out, out2))
+})

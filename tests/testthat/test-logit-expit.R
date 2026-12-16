@@ -114,3 +114,17 @@ test_that("`logit()` and `expit()` re-issue each warning once", {
   expect_no_warning(expit(c(-Inf, 0, Inf)))
   expect_equal(expit(c(-Inf, 0, Inf)), c(0, 0.5, 1))
 })
+
+test_that("`expit()` warns about `NA` and `NaN` input, once each", {
+  expect_warning(out <- expit(c(0, NA)), "`x` contains NAs.", fixed = TRUE)
+  expect_equal(out, c(0.5, NA))
+  expect_warning(out <- expit(c(0, NaN)), "`x` contains NaNs.", fixed = TRUE)
+  expect_equal(out, c(0.5, NaN))
+})
+
+test_that("`expit()` and `logit()` are inverses", {
+  x <- c(-5, -1, 0, 0.3, 2, 6)
+  expect_equal(logit(expit(x)), x)
+  p <- c(0.01, 0.2, 0.5, 0.9)
+  expect_equal(expit(logit(p)), p)
+})
