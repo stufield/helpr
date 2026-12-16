@@ -47,3 +47,18 @@ test_that("`is_logspace()` errors if there is nothing to judge", {
   expect_error(is_logspace(data.frame(a = letters[1:3])), msg, fixed = TRUE)
   expect_true(is_logspace(c(NA, 5, 6)))       # NAs are ignored
 })
+
+test_that("`is_logspace()` has no method for other classes", {
+  expect_error(is_logspace("a"), "Could not find the appropriate S3 method",
+               fixed = TRUE)
+  expect_error(is_logspace(list(1)), "'list'", fixed = TRUE)
+  expect_error(is_logspace(NULL), "'NULL'", fixed = TRUE)
+})
+
+test_that("`is_logspace()` uses only the numeric columns of a data frame", {
+  df <- data.frame(id = letters[1:4], a = c(1000, 2000, 3000, 4000), b = 5:8)
+  expect_false(is_logspace(df))
+  df$a <- log10(df$a)
+  expect_true(is_logspace(df))
+  expect_true(is_logspace(tibble::as_tibble(df)))
+})
