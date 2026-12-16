@@ -177,8 +177,6 @@
 
 ## Maintenance
 
-* Removed the unused internal functions `add_seq()`, `get_analytes()`,
-  `get_meta()`, and `is_soma_adat()`.
 * Added unit tests for most of the package, which had a coverage of 63%; it is
   now above 99%. New test files cover `liter()`, `piter()`, `file_find()`,
   `dots_list2()`, `normal_k2_mixture()`, `p_value_FDR()`, `trim()`, `squish()`,
