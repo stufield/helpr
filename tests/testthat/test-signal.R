@@ -128,5 +128,6 @@ test_that("`signal_rule()` rules have the same width with coloured text", {
   plain  <- capture.output(signal_rule("abc", line_col = "black"))
   styled <- capture.output(signal_rule(add_style$red("abc"), line_col = "black"))
   expect_equal(nchar(rm_style(styled)), nchar(rm_style(plain)))
-  expect_equal(nchar(rm_style(plain)), 40L)   # 2 + " " + 3 + " " + 33
+  # indent of 2, 3 text characters, 2 spaces, and the remaining 33
+  expect_equal(nchar(rm_style(plain)), 40L)
 })
