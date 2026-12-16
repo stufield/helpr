@@ -2,6 +2,7 @@
 
 ## Minor improvements and fixes
 
+* `dots_list2()` now keeps every argument when `!!!` is used, e.g. `f(!!!list(a = 1), b = 2)` returned only `a`; `!!!` can also be used more than once.
 * `diff_vecs()` no longer errors when an argument is a long inline call, e.g. `diff_vecs(c("a", "b", ...), y)`; the list names are now built with `deparse1()`.
 * `signal_rule()` now gives a clear error if `text` is not a single string, and sizes the rule correctly when `text` contains colour codes.
 * `convert2df()` now gives default names (`v1`, `v2`, ...) to blank names of a partially named vector, and default `V1`, `V2`, ... column names to a matrix without column names; both gave blank column names. It also returns an empty data frame for zero-length input, which was an error.
