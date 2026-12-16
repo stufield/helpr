@@ -72,3 +72,29 @@ test_that("%[[% unit tests", {
   expect_equal(x %[[% 2L, c(a = 2, b = 5, c = 8))
   expect_equal(df %[[% 2L, df[2L, ])
 })
+
+test_that("%[[% needs exactly 1 value per element of the list", {
+  # a missing element was dropped by `unlist()`, so the result was shorter
+  # than `x` and out of line with it
+  x <- list(list(a = 1), list(b = 2), list(a = 3))
+  expect_error(x %[[% "a", "exactly 1 value", fixed = TRUE)
+  expect_error(x %[[% "a", "element(s): 2", fixed = TRUE)
+  # a longer value was spliced into the result
+  expect_error(list(list(a = 1:2), list(a = 3)) %[[% "a", "element(s): 1",
+               fixed = TRUE)
+  expect_equal(list(list(a = 1), list(a = 2)) %[[% "a", c(1, 2))
+  expect_equal(list(x = c(p = 1, q = 2), y = c(p = 3, q = 4)) %[[% "q",
+               c(x = 2, y = 4))
+})
+
+test_that("%[[% does not coerce mixed types", {
+  # the types of the *elements* were checked, so c(1, "x") was returned
+  expect_error(list(list(a = 1), list(a = "x")) %[[% "a", "same type",
+               fixed = TRUE)
+  expect_error(list(1:2, c(1.5, 2)) %[[% 1L, "same type", fixed = TRUE)
+})
+
+test_that("%[[% on an empty list returns NULL", {
+  expect_null(list() %[[% "a")
+  expect_error(1:3 %[[% 1L)   # not a list
+})

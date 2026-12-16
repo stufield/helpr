@@ -76,6 +76,8 @@ and class of \code{x} are maintained.
 of \code{n} elements of a list or data frame,
 returning either a vector of length \code{n}
 or a single row data frame with \code{n} columns.
+For a list, \code{y} must select exactly 1 value of the same type from
+each element, else an error (the result is \code{NULL} for an empty list).
 More efficient alias for \verb{purrr::map_*(x, y)}.
 
 }}
