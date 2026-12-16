@@ -43,3 +43,29 @@ test_that("`write_text()` overwrites pre-existing files when asked to", {
   # these should be equivalent if the file was successfully overwritten
   expect_equal(to_overwrite, read_text("out.txt"))
 })
+
+test_that("`write_text()` errors clearly if the directory does not exist", {
+  # it said "Writing ...", then "cannot open the connection" and a warning
+  path <- file.path(withr::local_tempdir(), "nodir", "x.txt")
+  expect_error(write_text(path, "a"), "does not exist", fixed = TRUE)
+  expect_false(file.exists(path))
+  expect_no_warning(try(write_text(path, "a"), silent = TRUE))
+})
+
+test_that("`write_text()` requires a single path", {
+  msg <- "`path` must be a character path to a file."
+  expect_error(write_text(c("a", "b"), "x"), msg, fixed = TRUE)
+  expect_error(write_text(NA_character_, "x"), msg, fixed = TRUE)
+  expect_error(write_text(1, "x"), msg, fixed = TRUE)
+})
+
+test_that("`write_text()` does not overwrite unless asked, and returns a flag", {
+  withr::local_options(list(signal.quiet = TRUE))
+  path <- withr::local_tempfile(fileext = ".txt")
+  expect_true(write_text(path, c("a", "b")))
+  expect_equal(read_text(path), c("a", "b"))
+  expect_false(write_text(path, "new"))                 # exists; left as is
+  expect_equal(read_text(path), c("a", "b"))
+  expect_true(write_text(path, "new", overwrite = TRUE))
+  expect_equal(read_text(path), "new")
+})
