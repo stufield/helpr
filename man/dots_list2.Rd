@@ -8,7 +8,10 @@ dots_list2(...)
 }
 \arguments{
 \item{...}{Arguments to collect in a list.
-These arguments are dynamic}
+These arguments are dynamic. \verb{!!!} may be used on any number of
+arguments. \code{dots_list2()} must be called from a function that
+forwards its own \code{...}, e.g. \code{foo <- function(...) dots_list2(...)};
+a \verb{!!!} expression is evaluated in the caller of that function.}
 }
 \value{
 A named list corresponding to the

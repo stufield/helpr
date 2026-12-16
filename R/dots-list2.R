@@ -9,7 +9,10 @@
 #'   package footprint minimal.
 #'
 #' @param ... Arguments to collect in a list.
-#'   These arguments are dynamic
+#'   These arguments are dynamic. `!!!` may be used on any number of
+#'   arguments. `dots_list2()` must be called from a function that
+#'   forwards its own `...`, e.g. `foo <- function(...) dots_list2(...)`;
+#'   a `!!!` expression is evaluated in the caller of that function.
 #'
 #' @return A named list corresponding to the
 #'   expressions passed to the `...` inputs.
@@ -30,12 +33,32 @@
 #' foo(!!!args)
 #' @export
 dots_list2 <- function(...) {
-  x <- deparse(substitute(...))
-  env <- parent.frame(n = 2)
-  tryCatch(list(...), error = function(e) splice_dots(x, env))
+  n     <- ...length()
+  exprs <- as.list(substitute(list(...)))[-1L]   # unevaluated, as passed
+  nms   <- names(exprs) %||% character(n)
+  # `...` is forwarded from the caller's caller, so that is where a
+  # `!!!` expression has to be evaluated
+  env   <- parent.frame(n = 2L)
+  # Go through the arguments one at a time. Evaluating `list(...)` first,
+  # and falling back on splicing only if that errored, dropped every
+  # argument but the first as soon as one `!!!` was present,
+  # e.g. `f(!!!list(a = 1), b = 2)` returned only `a`.
+  parts <- lapply(seq_len(n), function(i) {
+    if ( is_splice(exprs[[i]]) ) {
+      as.list(eval(exprs[[i]][[2L]][[2L]][[2L]], envir = env))   # strip `!!!`
+    } else {
+      setNames(list(...elt(i)), nms[i])
+    }
+  })
+  res <- do.call(c, parts) %||% list()
+  if ( all(names(res) == "") ) {
+    names(res) <- NULL   # as `list()`: no names if none were given
+  }
+  res
 }
 
-splice_dots <- function(x, env) {
-  lang <- str2lang(sub("^[!]{,3}", "", x))  # strip leading !!!
-  eval(lang, envir = env)
+# is `x` the call `!!!<expr>`, i.e. 3 nested calls to `!`
+is_splice <- function(x) {
+  is_not <- function(.x) is.call(.x) && identical(.x[[1L]], quote(`!`))
+  is_not(x) && is_not(x[[2L]]) && is_not(x[[2L]][[2L]])
 }
