@@ -439,11 +439,31 @@ test_that("`ls_dir()` prefixes the directory, except for '.'", {
   expect_equal(basename(ls_dir(d, regexp = "^b")), "b.txt")
   withr::with_dir(d, expect_equal(unclass(ls_dir()), c(A.txt = "A.txt", b.txt = "b.txt"),
                                   ignore_attr = TRUE))
-  expect_length(ls_dir(file.path(d, "nope")), 0L)
 })
 
 test_that("`ls_dir()` restores the collation locale", {
   before <- Sys.getlocale("LC_COLLATE")
   ls_dir()
   expect_equal(Sys.getlocale("LC_COLLATE"), before)
+})
+
+test_that("`ls_dir()` errors for a missing directory or a file, as `fs::dir_ls()`", {
+  # `dir()` returned an empty result for both, so a typo looked like an
+  # empty directory
+  d <- withr::local_tempdir()
+  expect_error(ls_dir(file.path(d, "nope")), "does not exist", fixed = TRUE)
+  f <- file.path(d, "a.txt")
+  file.create(f)
+  expect_error(ls_dir(f), "is not a directory", fixed = TRUE)
+  # an existing but empty directory is fine
+  expect_length(ls_dir(d, regexp = "^zzz"), 0L)
+  expect_length(ls_dir(withr::local_tempdir()), 0L)
+  # `~` is expanded
+  expect_no_error(ls_dir("~"))
+})
+
+test_that("`info_dir()` and `file_find()` error for a missing directory", {
+  nope <- file.path(withr::local_tempdir(), "nope")
+  expect_error(info_dir(nope), "does not exist", fixed = TRUE)
+  expect_error(file_find("a", nope), "does not exist", fixed = TRUE)
 })

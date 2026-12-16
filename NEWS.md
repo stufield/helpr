@@ -2,6 +2,8 @@
 
 ## Breaking changes
 
+* `ls_dir()` now errors if `dir` does not exist ("The directory ... does not exist.") or is a file ("... is not a directory."), as `fs::dir_ls()` does; it returned an empty result for both, so a misspelt directory looked empty. `info_dir()` and `file_find()` call `ls_dir()`, so they error too. Check the path first with `dir.exists()` if you relied on an empty result.
+
 * `convert2df()` is renamed `convert_to_tbl()` and now returns a `tibble` (`tbl_df`) in place of a `data.frame`. Replace `convert2df(x)` with `convert_to_tbl(x)`, and call `as.data.frame()` on the result if you need a plain data frame. Row names of a matrix, table, or data frame are kept. Other changes: a `data.frame` is converted without a warning (a `tibble` still gives the "already a" warning); blank names of a partially named vector, and of an unnamed factor, become `v1`, `v2`, ...; a matrix without column names gets `V1`, `V2`, ...; and zero-length input returns an empty tibble in place of an error.
 
 ## Minor improvements and fixes

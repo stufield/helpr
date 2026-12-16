@@ -80,7 +80,8 @@ It was heavily influenced by the
 
 \item \code{is.dir()}: Test if location is a directory.
 
-\item \code{ls_dir()}: List the directory contents.
+\item \code{ls_dir()}: List the directory contents. As \code{\link[fs:dir_ls]{fs::dir_ls()}}, it is an error if
+\code{dir} does not exist or is not a directory.
 
 \item \code{info_dir()}: Lists the directory contents similar to \code{ls -l}.
 
