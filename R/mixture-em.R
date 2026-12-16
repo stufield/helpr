@@ -211,7 +211,11 @@ plot.mix_k2 <- function(x, type = c("density", "likelihood", "posterior"),
                         title = NULL, ...) {
   type <- match.arg(type)
   k    <- length(x$mu)
-  withr::local_par(list(mgp = c(2.00, 0.75, 0.00), mar = c(3L, 4L, 3L, 1L)))
+  # restore graphics params on exit, also if a plot call errors
+  op <- par(   # nolint: undesirable_linter.
+    mgp = c(2.00, 0.75, 0.00), mar = c(3L, 4L, 3L, 1L)
+  )
+  on.exit(par(op))   # nolint: undesirable_linter.
 
   if ( type == "density" ) {
     if ( is.null(title) ) {

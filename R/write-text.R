@@ -69,7 +69,10 @@ write_latex_tbl <- function(data, path, append = FALSE, include_rn = TRUE,
                             rn_label = "", caption = NULL, long = FALSE,  ...) {
 
   stopifnot(is.data.frame(data))
-  withr::local_output_sink(path, append = append)
+  # divert all `cat()` / `write.table()` output to `path`; sink() on exit
+  # also runs if an error occurs, so the sink stack is never left unbalanced
+  sink(path, append = append)   # nolint: undesirable_linter.
+  on.exit(sink())               # nolint: undesirable_linter.
 
   table <- ifelse(long, "longtable", "tabular")
 

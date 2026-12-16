@@ -132,7 +132,11 @@ is.dir <- function(x) {
 #'
 #' @export
 ls_dir <- function(dir = ".", regexp = NULL, all = FALSE, ...) {
-  withr::local_collate("C")
+  # "C" collation orders files identically across platforms; the user's
+  # locale is restored on exit, also if dir() errors
+  old <- Sys.getlocale("LC_COLLATE")
+  Sys.setlocale("LC_COLLATE", "C")   # nolint: undesirable_linter.
+  on.exit(Sys.setlocale("LC_COLLATE", old))   # nolint: undesirable_linter.
   dir(
     path.expand(dir),
     pattern = regexp,
