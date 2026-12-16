@@ -91,3 +91,25 @@ test_that("`save_rds()` round trips and returns the file invisibly", {
   expect_equal(readRDS(f), mtcars)
   expect_true(file.exists(save_rds(mtcars, f)))
 })
+
+test_that("`save_rds()` and `save_rda()` require a single `file`", {
+  # a vector `file` failed with "the condition has length > 1"
+  f2 <- c(withr::local_tempfile(fileext = ".rds"),
+          withr::local_tempfile(fileext = ".rds"))
+  expect_error(save_rds(1, f2), "`file` must be a single path.", fixed = TRUE)
+  expect_error(save_rds(1, NA_character_), "`file` must be a single path.",
+               fixed = TRUE)
+  expect_error(save_rda(mtcars, file = c("a.rda", "b.rda")),
+               "`file` must be a single path.", fixed = TRUE)
+})
+
+test_that("`save_rda()` saves several objects and they load back", {
+  f <- withr::local_tempfile(fileext = ".rda")
+  x1 <- 1
+  x2 <- "a"
+  save_rda(x1, x2, file = f)
+  e <- new.env()
+  load(f, envir = e)
+  expect_setequal(ls(e), c("x1", "x2"))
+  expect_equal(get_compression(f), "xz")
+})
