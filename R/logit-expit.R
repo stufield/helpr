@@ -17,7 +17,11 @@
 #' @export
 logit <- function(x) {
 
-  stopifnot("`x` must be numeric." = inherits(x, "numeric"))
+  # `is.double()`, not `inherits(x, "numeric")`: the latter is FALSE for
+  # matrices and arrays (class is c("matrix", "array")), which `qlogis()`
+  # handles fine. Integers are still rejected on purpose; only 0L and 1L
+  # are valid probabilities, and both give infinite values.
+  stopifnot("`x` must be numeric." = is.double(x))
 
   if ( any(is.nan(x)) ) {
     warning("`x` contains NaNs.", call. = FALSE)
