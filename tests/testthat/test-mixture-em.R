@@ -192,3 +192,80 @@ test_that("`normal_k2_mixture()` passes bad `pars` on to the check", {
   expect_error(normal_k2_mixture(y, list(start_pi = 1.5)), "`start_pi` must be 1",
                fixed = TRUE)
 })
+
+# Equal likelihood point ----
+make_mix <- function(mu, sigma, lambda) {
+  structure(list(mu = mu, sigma = sigma, lambda = lambda), class = "mix_k2")
+}
+# the 2 weighted densities must be equal at the point
+dens_diff <- function(m, pt) {
+  m$lambda[1L] * dnorm(pt, m$mu[1L], m$sigma[1L]) -
+    m$lambda[2L] * dnorm(pt, m$mu[2L], m$sigma[2L])
+}
+
+test_that("`equal_likelihood_pt()` is where the weighted densities cross", {
+  for ( m in list(
+    make_mix(c(0, 4), c(1, 2), c(0.5, 0.5)),
+    make_mix(c(2, 10), c(2, 1), c(0.5, 0.5)),
+    make_mix(c(2, 10), c(2, 1), c(0.3, 0.7)),
+    make_mix(c(-3, 5), c(1.5, 0.7), c(0.8, 0.2))
+  ) ) {
+    pt <- equal_likelihood_pt(m)
+    expect_length(pt, 1L)
+    expect_true(pt > min(m$mu) && pt < max(m$mu))
+    expect_equal(dens_diff(m, pt), 0, tolerance = 1e-10)
+  }
+})
+
+test_that("`equal_likelihood_pt()` handles equal standard deviations", {
+  # used to return `numeric(0)`: the quadratic term is 0, so `a = 0`
+  m <- make_mix(c(0, 4), c(1, 1), c(0.5, 0.5))
+  expect_equal(equal_likelihood_pt(m), 2)
+  m <- make_mix(c(0, 4), c(1.5, 1.5), c(0.7, 0.3))
+  pt <- equal_likelihood_pt(m)
+  expect_length(pt, 1L)
+  expect_equal(dens_diff(m, pt), 0, tolerance = 1e-10)
+  # a larger weight on component 1 moves the point towards component 2
+  expect_true(pt > 2)
+})
+
+test_that("`equal_likelihood_pt()` returns nothing when there is no crossing", {
+  # no real root; used to warn "NaNs produced"
+  # same centre; the wide, heavy component 2 is always the larger density
+  m <- make_mix(c(0, 0), c(1, 3), c(0.1, 0.9))
+  expect_no_warning(pt <- equal_likelihood_pt(m))
+  expect_length(pt, 0L)
+  # roots outside the range of the means are dropped too
+  m <- make_mix(c(0, 0.1), c(1, 1.001), c(0.99, 0.01))
+  expect_length(equal_likelihood_pt(m), 0L)
+  expect_error(equal_likelihood_pt(list()), "inherits")
+})
+
+# print and plot methods ----
+fitted <- local({
+  withr::local_options(list(signal.quiet = TRUE))
+  normal_k2_mixture(y, list(start_mu = c(2, 10), start_sd = c(2, 1),
+                            start_pi = 0.5))
+})
+
+test_that("`print.mix_k2()` shows the fit and returns `x` invisibly", {
+  out <- capture.output(res <- withVisible(print(fitted)))
+  expect_false(res$visible)
+  res <- res$value
+  expect_identical(res, fitted)
+  expect_true(any(grepl("Mix Type: normal_k2_mixture", out, fixed = TRUE)))
+  expect_true(any(grepl("n ", out) & grepl("200", out)))
+  expect_true(any(grepl("final loglik", out, fixed = TRUE)))
+})
+
+test_that("`plot.mix_k2()` draws each type and restores `par()`", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  op <- par(c("mar", "mgp"))   # nolint: undesirable_linter.
+  for ( type in c("density", "likelihood", "posterior") ) {
+    expect_no_error(plot(fitted, type))
+  }
+  expect_no_error(plot(fitted, title = "My title"))
+  expect_equal(par(c("mar", "mgp")), op)   # nolint: undesirable_linter.
+  expect_error(plot(fitted, "foo"), "should be one of")
+})

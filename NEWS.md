@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `plot()` for `mix_k2` objects now draws the line where the 2 weighted densities are equal when the 2 standard deviations are equal (it was left out), and no longer warns "NaNs produced" when the densities never cross.
 * `normal_k2_mixture()` no longer ignores a supplied `start_mu`, `start_sd`, or `start_pi` when another entry of `pars` is `NULL` or absent; all of them were replaced by random starts. A `pars` list with only some entries (e.g. `list(start_mu = c(2, 10))`) now works; it was an error.
 * `normal_k2_mixture()` now gives clear errors for bad `data` (not numeric, missing or infinite values, fewer than 4 values, or all equal) and bad `pars` (wrong length, a non-positive `start_sd`, a `start_pi` outside (0, 1)). Before, these gave "missing value where TRUE/FALSE needed" or were accepted. Small samples no longer fail in the random starting values.
 * `normal_k2_mixture()` now takes the variances of each component about the updated means in its EM step, as in the cited reference (Hastie, Tibshirani and Friedman, Algorithm 8.1). It was about the previous means; results agree to the convergence tolerance, but the first iterations are now faster and the log-likelihood is guaranteed not to decrease.
@@ -30,6 +31,7 @@
 
 ## Maintenance
 
+* Added unit tests for the `print()` and `plot()` methods of `mix_k2` objects, and `normal_k2_mixture()`.
 * Added unit tests for `liter()`, `piter()`, `file_find()`, `dots_list2()`, `calc_qvalue()`, `p_value_FDR()`, and the default methods of the S3 generics.
 * Removed the unused internal functions `add_seq()`, `get_analytes()`, `get_meta()`, and `is_soma_adat()`.
 
