@@ -31,8 +31,10 @@ diff_vecs <- function(x, y, verbose = interactive()) {
   y_x_diff <- setdiff(y, x)
   xy_inter <- intersect(x, y)
   xy_union <- union(x, y)
-  xname    <- deparse(substitute(x))
-  yname    <- deparse(substitute(y))
+  # `deparse1()`, not `deparse()`: a long call (e.g. an inline `c(...)`)
+  # deparses to several strings, which broke the list names below
+  xname    <- deparse1(substitute(x))
+  yname    <- deparse1(substitute(y))
 
   if ( verbose ) {
     signal_info( "Vectors differ by:")

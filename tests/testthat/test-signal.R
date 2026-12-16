@@ -113,3 +113,20 @@ test_that("testing and removing style", {
   expect_true(has_style(str))
   expect_false(has_style(rm_style(str)))
 })
+
+test_that("`signal_rule()` requires a single string", {
+  expect_error(signal_rule(c("a", "b")), "`text` must be a single string.",
+               fixed = TRUE)
+  expect_error(signal_rule(1L), "`text` must be a single string.", fixed = TRUE)
+  expect_error(signal_rule(character(0)), "`text` must be a single string.",
+               fixed = TRUE)
+})
+
+test_that("`signal_rule()` rules have the same width with coloured text", {
+  withr::local_options(list(width = 40L))
+  withr::local_envvar(TESTTHAT = "false")   # colours on
+  plain  <- capture.output(signal_rule("abc", line_col = "black"))
+  styled <- capture.output(signal_rule(add_style$red("abc"), line_col = "black"))
+  expect_equal(nchar(rm_style(styled)), nchar(rm_style(plain)))
+  expect_equal(nchar(rm_style(plain)), 40L)   # 2 + " " + 3 + " " + 33
+})
