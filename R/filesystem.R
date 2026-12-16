@@ -139,7 +139,8 @@ is.dir <- function(x) {
 }
 
 #' @describeIn filesystem
-#'   List the directory contents.
+#'   List the directory contents. As [fs::dir_ls()], it is an error if
+#'   `dir` does not exist or is not a directory.
 #'
 #' @param regexp A regular expression, e.g. "`[.]csv$`",
 #'   see the `pattern` argument to [dir()]. Files are
@@ -157,6 +158,15 @@ ls_dir <- function(dir = ".", regexp = NULL, all = FALSE, ...) {
     "`dir` must be a single directory path." =
       is.character(dir) && length(dir) == 1L && !is.na(dir)
   )
+  # As `fs::dir_ls()` (and its ENOENT/ENOTDIR errors): a missing directory,
+  # or a file, is an error. `dir()` returned an empty result for both, so a
+  # typo in `dir` looked like an empty directory.
+  if ( !file.exists(path.expand(dir)) ) {
+    stop("The directory ", value(dir), " does not exist.", call. = FALSE)
+  }
+  if ( !dir.exists(path.expand(dir)) ) {
+    stop(value(dir), " is not a directory.", call. = FALSE)
+  }
   # "C" collation orders files identically across platforms; the user's
   # locale is restored on exit, also if dir() errors
   old <- Sys.getlocale("LC_COLLATE")
