@@ -35,6 +35,22 @@
 calc_qvalue <- function(p, lambda = seq(0, 0.95, 0.01),
                         lambda_eval = NULL, match_storey = FALSE) {
 
+  stopifnot("`p` must be numeric." = is.numeric(p))
+  if ( anyNA(p) ) {
+    # as `qvalue::qvalue()`; silently dropping would change `m` and pi0
+    stop("`p` must not contain missing values. Please remove them first.",
+         call. = FALSE)
+  }
+  if ( any(p < 0 | p > 1) ) {
+    stop("All p-values must be in [0, 1].", call. = FALSE)
+  }
+  # pi0 is estimated from the p-value distribution; with 1 test it is
+  # meaningless (gave `NA` before, and a q-value ~ 1e-6 if just guarded)
+  if ( length(p) < 2L ) {
+    stop("`p` must contain at least 2 p-values to estimate pi0.",
+         call. = FALSE)
+  }
+
   if ( match_storey ) {
     lambda <- seq(0, 0.9, 0.05)
   }
@@ -45,6 +61,13 @@ calc_qvalue <- function(p, lambda = seq(0, 0.95, 0.01),
   ret$p_value <- p
   ret$m       <- m
   lambda      <- lambda[lambda != 1]  # rm lambda=1 to not divide by 0 below
+  # checked up front; `max(lambda)` below warned on an empty `lambda`
+  if ( length(lambda) == 0L || any(lambda < 0 | lambda >= 1) ) {
+    stop(
+      paste0("Invalid choice of `lambda = ", value(lambda),
+      "`. Can be a vector [0,1) or a scalar [0,1)"), call. = FALSE
+    )
+  }
   ret$lambda  <- lambda
 
   if ( is.null(lambda_eval) ) {
@@ -58,27 +81,34 @@ calc_qvalue <- function(p, lambda = seq(0, 0.95, 0.01),
   p2        <- sort(p2)
 
   if ( length(lambda) > 1L ) {
+    # `smooth.spline(df = 3)` needs >= 4 unique x; its own message does not
+    # mention `lambda`
+    if ( length(unique(lambda)) < 4L ) {
+      stop("A `lambda` vector must have at least 4 unique values, not ",
+           value(length(unique(lambda))), ".", call. = FALSE)
+    }
     ret$pi_lambda  <- vapply(lambda, function(.x) sum(p2 > .x) / (m * (1 - .x)), 0.1)
     ret$spline_fit <- smooth.spline(lambda, ret$pi_lambda, df = 3)
     # pi0 = prop true null hypotheses
     ret$pi0 <- predict(ret$spline_fit, ret$lambda_eval)$y   # eval at f.hat(lambda.eval)
-  } else if ( length(lambda) == 1L && lambda >= 0 && lambda < 1 ) {
+  } else {
     # if lambda = scalar
     ret$pi0 <- sum(p2 > lambda) / (m * (1 - lambda))
-  } else {
-    stop(
-      paste0("Invalid choice of `lambda = ", value(lambda),
-      "`. Can be a vector [0,1) or a scalar [0,1)"), call. = FALSE
-    )
   }
 
   # threshold pi0
   ret$pi0 <- min(ret$pi0, 1)
+  if ( ret$pi0 <= 0 ) {
+    stop("The estimated pi0 <= 0 (", value(round(ret$pi0, 4L)), "). ",
+         "Check that the p-values are valid or use a different `lambda`.",
+         call. = FALSE)
+  }
   q       <- setNames(numeric(m), names(p2))
   q[m]    <- ret$pi0 * p2[m]
 
-  for ( i in seq(m - 1, 1) ) {
-    q[i] <- min((ret$pi0 * m * p2[i]) / i, q[i + 1])
+  # `seq_len()`, not `seq(m - 1, 1)`, which counts *up* if m < 2
+  for ( i in rev(seq_len(m - 1L)) ) {
+    q[i] <- min((ret$pi0 * m * p2[i]) / i, q[i + 1L])
   }
 
   q <- q[order(as.numeric(names(q)))]   # return to original p-value order
