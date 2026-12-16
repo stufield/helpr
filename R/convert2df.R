@@ -84,19 +84,25 @@ convert2df.table <- function(x) {
 #' @export
 convert2df.matrix <- function(x) {
   nms <- dimnames(x)
-  structure(
-    as.data.frame(x, row.names = nms[[1L]]),
-    names = nms[[2L]]
-  )
+  res <- as.data.frame(x, row.names = nms[[1L]])
+  # without column names, `names<-` with NULL gave blank column names;
+  # keep the `V1`, `V2`, ... defaults of `as.data.frame()` instead
+  if ( !is.null(nms[[2L]]) ) {
+    names(res) <- nms[[2L]]
+  }
+  res
 }
 
 #' @noRd
 #' @export
 convert2df.numeric <- function(x) {
-  structure(
-    data.frame(as.list(x)),
-    names = names(x) %||% paste0("v", seq_len(length(x)))
-  )
+  # Default names `v1`, `v2`, ... fill in any missing or blank names.
+  # (`paste0("v", integer(0))` is "v", not character(0), which made
+  # zero-length input fail when the names were set)
+  nms   <- names(x) %||% character(length(x))
+  blank <- is.na(nms) | nms == ""
+  nms[blank] <- paste0("v", seq_along(x))[blank]
+  structure(data.frame(as.list(x)), names = nms)
 }
 
 #' @noRd
