@@ -59,6 +59,8 @@ test_that("the error message is intact for a long call or a '.' in the call", {
 
 test_that("the generic is found when called as `helpr::fit()` or `do.call()`", {
   expect_error(helpr::fit(1), "Could not find a `fit()` S3 method", fixed = TRUE)
-  expect_error(do.call(fit, list(1)), "S3 method for this model type",
+  expect_error(do.call(fit, list(1)), "Could not find a `fit()` S3 method",
+               fixed = TRUE)
+  expect_error(do.call("fit", list(1)), "Could not find a `fit()` S3 method",
                fixed = TRUE)
 })
