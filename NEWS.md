@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `jagged_tbl()` now errors with its own message when any name of the list is blank or `NA`; a partly named list gave a `tibble` error about `repaired_names()`.
 * `set_Names()` now errors for zero-length `nms` (it gave all-`NA` names); use `nms = NULL` to remove names.
 * `%[[%` now errors if `y` does not select exactly 1 value of the same type from each element of a list (it dropped missing elements and spliced longer ones, so the result was out of line with `x`; mixed types were coerced), and returns `NULL` for an empty list.
 * `is_logspace()` now errors if `x` has no non-missing values; it returned `NA`, which failed in `if()` calls. The docs and tests for `is_monotonic()` and `is_int_vec()` now state how ties, `NA`, and infinite values are handled; their behavior is unchanged.

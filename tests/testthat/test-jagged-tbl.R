@@ -24,3 +24,18 @@ test_that("`jagged_tbl()` errors out without names", {
     "Names of `x` can't be empty. Please provide names."
   )
 })
+
+test_that("`jagged_tbl()` errors for empty, blank or `NA` names", {
+  msg <- "Names of `x` can't be empty. Please provide names."
+  expect_error(jagged_tbl(list()), msg, fixed = TRUE)
+  # a partly named list gave a `tibble` error about "repaired_names()"
+  expect_error(jagged_tbl(list(a = 1:2, 3)), msg, fixed = TRUE)
+  expect_error(jagged_tbl(setNames(list(1, 2), c("a", NA))), msg, fixed = TRUE)
+})
+
+test_that("`jagged_tbl()` pads shorter elements with `NA`", {
+  out <- jagged_tbl(list(a = 1:3, b = 1))
+  expect_equal(out, tibble::tibble(a = 1:3, b = c(1, NA, NA)))
+  expect_equal(jagged_tbl(list(a = 1:2, b = 1:2)),
+               tibble::tibble(a = 1:2, b = 1:2))
+})

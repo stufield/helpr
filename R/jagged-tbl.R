@@ -24,7 +24,9 @@
 #' @export
 jagged_tbl <- function(x) {
 
-  if ( is.null(names(x)) ) {
+  # a partly named list was only caught later, by `tibble`, with a message
+  # about "repaired_names()"
+  if ( is.null(names(x)) || anyNA(names(x)) || any(names(x) == "") ) {
     stop(
       "Names of `x` can't be empty. Please provide names.",
       call. = FALSE
