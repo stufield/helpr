@@ -41,3 +41,11 @@ test_that("add_class() adds the class label to the object", {
     "The `class` param cannot contain `NA`: 'foo', NA"
   )
 })
+
+test_that("add_class(x, NULL) returns `x` itself, with no explicit class", {
+  # was `structure(x, class = "numeric")`, an explicit class attribute
+  expect_warning(out <- add_class(1, NULL), "leaves class(x) unchanged",
+                 fixed = TRUE)
+  expect_identical(out, 1)
+  expect_null(attr(out, "class"))
+})
