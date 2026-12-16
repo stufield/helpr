@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `rep_lgl()` no longer warns for an empty or all-`NA` numeric vector (still `FALSE`), is now `TRUE` for `c(Inf, Inf)`, and is `FALSE` for `character(0)`, which was `TRUE`, unlike the other classes. The docs now state how `NA` is handled.
 * `calc_ccc()` now errors for missing values and for fewer than 3 pairs; it returned `NA` for every element, or `NaN` limits. `fit_gauss()` now errors with a clear message for non-numeric `x`, no non-missing values, fewer than 3 values (robust fit), and `x` with no spread (MAD and IQR of 0); these gave obscure errors from `nls()`. Use `mad = TRUE` for estimates with no spread.
 * `get_outliers()` now returns outliers for non-parametric detection when `x` has missing values; it returned none at all, as `mad()` was `NA`. The parametric limits are now strict, so a value exactly on a limit is not an outlier, and a sample with no spread flags only the values that differ from it (all values were flagged). The docs now state that the fold-change criterion assumes positive values.
 * `enrich_test()` now requires its list input to have exactly the names `n11`, `n1_`, `n_1`, and `n`, and its counts to be non-negative whole numbers without missing values. A misspelt list name was silently treated as missing and the other values were recycled, giving a wrong table; bad counts gave obscure errors.
