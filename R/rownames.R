@@ -54,6 +54,7 @@ NULL
 #' @export
 rn2col <- function(data, name = ".rn") {
   stopifnot(is.data.frame(data), length(name) == 1L)
+  col_exists_stop(data, name)
   nc <- ncol(data)
   data[[name]] <- rownames(data)
   data <- data[, c(nc + 1L, seq_len(nc))]
@@ -67,6 +68,11 @@ rn2col <- function(data, name = ".rn") {
 #' @export
 col2rn <- function(data, name = ".rn") {
   stopifnot(is.data.frame(data), length(name) == 1L)
+  # a missing column used to give `set_rn(data, NULL)`: no error, and the
+  # row names were silently removed
+  if ( !name %in% names(data) ) {
+    stop("Column ", value(name), " not found in `data`.", call. = FALSE)
+  }
   if ( has_rn(data) ) {
     warning("`", deparse(substitute(data)),
       "` already has row names. They will be over-written.",
@@ -127,8 +133,19 @@ set_rn <- function(data, value) {
 #' @export
 add_rowid <- function(data, name = ".rowid") {
   stopifnot(is.data.frame(data), length(name) == 1L)
+  col_exists_stop(data, name)
   nc <- ncol(data)
   data[[name]] <- seq_len(nrow(data))
   data <- data[, c(nc + 1L, seq_len(nc))]
   data
+}
+
+# Overwriting would silently replace the column, and the column reorder
+# below then failed with "undefined columns selected"; `tibble` also
+# errors in this case.
+col_exists_stop <- function(data, name) {
+  if ( name %in% names(data) ) {
+    stop("Column ", value(name), " already exists in `data`.", call. = FALSE)
+  }
+  invisible(NULL)
 }
