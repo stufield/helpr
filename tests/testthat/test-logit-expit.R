@@ -15,6 +15,12 @@ test_that("`logit()` returns warnings and errors as expected", {
   expect_error(logit(50L), "`x` must be numeric.")
 })
 
+test_that("`logit()` accepts matrices and keeps their dimensions", {
+  m <- matrix(c(0.1, 0.2, 0.3, 0.4), nrow = 2L)
+  expect_equal(logit(m), qlogis(m))
+  expect_equal(dim(logit(m)), c(2L, 2L))
+})
+
 test_that("`logit()` behaves as expected with valid inputs", {
   # vector input
   x <- withr::with_seed(1234L, stats::runif(100L))
