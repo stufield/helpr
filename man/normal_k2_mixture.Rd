@@ -16,9 +16,16 @@ normal_k2_mixture(
 \method{plot}{mix_k2}(x, type = c("density", "likelihood", "posterior"), title = NULL, ...)
 }
 \arguments{
-\item{data}{\code{numeric(n)}.}
+\item{data}{\code{numeric(n)}. At least 4 finite values that are not all equal.}
 
-\item{pars}{Initial values for \code{start_mu}, \code{start_sd}, and \code{start_pi}.}
+\item{pars}{A named list of initial values: \code{start_mu} (2 means),
+\code{start_sd} (2 positive standard deviations), and \code{start_pi}
+(the mixing proportion of the 2nd component, in (0, 1)).
+Any that are \code{NULL} or absent are chosen at random, so set a seed
+(e.g. \code{set.seed()}) for reproducible results. The order of the 2
+components in the result depends on the starting values. A single
+random start can end in a poor local optimum (compare
+the final \code{loglik} over several seeds, or supply \code{pars}).}
 
 \item{max_iter}{\code{integer(1)}. Max number of iterations to perform.}
 

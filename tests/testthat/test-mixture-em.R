@@ -62,3 +62,133 @@ test_that("`em_1_step()` converges to a fixed point of the M-step", {
   expect_equal(last$sigma, c(2, 1), tolerance = 0.3)
   expect_equal(last$pi_hat, 0.5, tolerance = 0.1)
 })
+
+test_that("`check_start_pars()` returns all 3 entries, `NULL` if absent", {
+  x <- check_start_pars(list(start_mu = c(1, 2)))
+  expect_named(x, c("start_mu", "start_sd", "start_pi"))
+  expect_equal(x$start_mu, c(1, 2))
+  expect_null(x$start_sd)
+  expect_null(x$start_pi)
+  expect_named(check_start_pars(list()), c("start_mu", "start_sd", "start_pi"))
+})
+
+test_that("`check_start_pars()` validates names, lengths and ranges", {
+  withr::local_options(list(signal.quiet = TRUE))
+  expect_error(check_start_pars(list(mu = 1)), "Check spelling", fixed = TRUE)
+  expect_error(check_start_pars(1:3), "Check spelling", fixed = TRUE)
+  expect_error(check_start_pars(list(start_mu = 5)), "`start_mu` must be 2",
+               fixed = TRUE)
+  expect_error(check_start_pars(list(start_mu = c(1, NA))), "`start_mu` must be 2",
+               fixed = TRUE)
+  expect_error(check_start_pars(list(start_sd = c(-1, 1))), "`start_sd` must be 2",
+               fixed = TRUE)
+  expect_error(check_start_pars(list(start_sd = c(0, 1))), "`start_sd` must be 2",
+               fixed = TRUE)
+  expect_error(check_start_pars(list(start_pi = 1.5)), "`start_pi` must be 1",
+               fixed = TRUE)
+  expect_error(check_start_pars(list(start_pi = 0)), "`start_pi` must be 1",
+               fixed = TRUE)
+  expect_error(check_start_pars(list(start_pi = c(0.2, 0.3))),
+               "`start_pi` must be 1", fixed = TRUE)
+})
+
+test_that("`fill_start_pars()` replaces only the `NULL` entries", {
+  # used to replace *all* entries if any was NULL
+  pars <- check_start_pars(list(start_mu = c(1, 9), start_pi = 0.3))
+  out  <- withr::with_seed(1, fill_start_pars(pars, y))
+  expect_equal(out$start_mu, c(1, 9))
+  expect_equal(out$start_pi, 0.3)
+  expect_length(out$start_sd, 2L)
+  expect_true(all(out$start_sd > 0))
+  # all supplied: nothing to fill, and the RNG is not touched
+  full <- list(start_mu = c(1, 9), start_sd = c(1, 2), start_pi = 0.4)
+  seed_before <- withr::with_seed(5, runif(1))
+  expect_equal(withr::with_seed(5, {
+    fill_start_pars(full, y)
+    runif(1)
+  }), seed_before)
+  expect_equal(fill_start_pars(full, y), full)
+})
+
+test_that("`choose_init()` works for the smallest allowed data", {
+  # a bin of < 2 values gave `NA` for `sd()`
+  for ( seed in 1:50 ) {
+    out <- withr::with_seed(seed, choose_init(c(1, 2, 5, 6), k = 2))
+    expect_false(anyNA(unlist(out)), info = paste("seed", seed))
+    expect_true(all(out$start_sd > 0))
+  }
+})
+
+test_that("`normal_k2_mixture()` returns a `mix_k2` with expected elements", {
+  withr::local_options(list(signal.quiet = TRUE))
+  x <- withr::with_seed(2, normal_k2_mixture(y))
+  expect_s3_class(x, c("mix_k2", "list"), exact = TRUE)
+  expect_named(
+    x, c("y", "mu", "sigma", "pi_hat", "lambda", "loglik", "loglik_vec",
+         "niter", "restarts", "posterior", "fn")
+  )
+  expect_equal(x$y, y)
+  expect_equal(sum(x$lambda), 1)
+  expect_equal(x$lambda, c(1 - x$pi_hat, x$pi_hat))
+  expect_length(x$loglik_vec, x$niter)
+  expect_false(any(diff(x$loglik_vec) < -1e-8))
+  expect_equal(x$loglik, tail(x$loglik_vec, 1L))
+  expect_length(x$posterior, length(y))
+})
+
+test_that("`normal_k2_mixture()` recovers the 2 components", {
+  withr::local_options(list(signal.quiet = TRUE))
+  x   <- withr::with_seed(2, normal_k2_mixture(y))
+  ord <- order(x$mu)    # the order of the components is arbitrary
+  expect_equal(x$mu[ord], c(2, 10), tolerance = 0.3)
+  expect_equal(x$sigma[ord], c(2, 1), tolerance = 0.3)
+  expect_equal(x$lambda, c(0.5, 0.5), tolerance = 0.1)
+})
+
+test_that("`normal_k2_mixture()` is reproducible, and exact with full `pars`", {
+  withr::local_options(list(signal.quiet = TRUE))
+  a <- withr::with_seed(7, normal_k2_mixture(y))
+  b <- withr::with_seed(7, normal_k2_mixture(y))
+  expect_equal(a, b)
+  # supplied starts: no RNG, so no seed is needed
+  full <- list(start_mu = c(2, 10), start_sd = c(2, 1), start_pi = 0.5)
+  expect_equal(normal_k2_mixture(y, full), normal_k2_mixture(y, full))
+  # components then follow the order of the starts
+  x <- normal_k2_mixture(y, full)
+  expect_true(x$mu[1L] < x$mu[2L])
+})
+
+test_that("`normal_k2_mixture()` uses partial `pars` given", {
+  withr::local_options(list(signal.quiet = TRUE))
+  x <- withr::with_seed(3, normal_k2_mixture(y, list(start_mu = c(2, 10))))
+  expect_s3_class(x, "mix_k2")
+  expect_true(x$mu[1L] < x$mu[2L])
+})
+
+test_that("`normal_k2_mixture()` works for a very small sample", {
+  withr::local_options(list(signal.quiet = TRUE))
+  d <- c(1, 1.1, 1.2, 8, 8.1, 8.3)
+  # supplied starts: a single random start can end in a poor local optimum
+  x <- normal_k2_mixture(
+    d, list(start_mu = c(0, 9), start_sd = c(1, 1), start_pi = 0.5)
+  )
+  expect_equal(x$mu, c(1.1, 8.1333333), tolerance = 1e-4)
+  # and a random start must at least run for this size of data
+  for ( seed in 1:10 ) {
+    expect_s3_class(withr::with_seed(seed, normal_k2_mixture(d)), "mix_k2")
+  }
+})
+
+test_that("`normal_k2_mixture()` validates `data`", {
+  msg <- "`data` must be a numeric vector without missing or infinite values."
+  expect_error(normal_k2_mixture(letters), msg, fixed = TRUE)
+  expect_error(normal_k2_mixture(c(y, NA)), msg, fixed = TRUE)
+  expect_error(normal_k2_mixture(c(y, Inf)), msg, fixed = TRUE)
+  expect_error(normal_k2_mixture(c(1, 2, 3)), "at least 4 values", fixed = TRUE)
+  expect_error(normal_k2_mixture(rep(1, 20)), "not all equal", fixed = TRUE)
+})
+
+test_that("`normal_k2_mixture()` passes bad `pars` on to the check", {
+  expect_error(normal_k2_mixture(y, list(start_pi = 1.5)), "`start_pi` must be 1",
+               fixed = TRUE)
+})
