@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `be_safe()` and `be_quiet()` now error at once if `.f` is not a function, as `be_hard()` does. `print()` of a `be_hard()` function no longer fails for a function argument, unnamed arguments, or no arguments, and an inline function is shown as `<anonymous>`.
 * `jagged_tbl()` now errors with its own message when any name of the list is blank or `NA`; a partly named list gave a `tibble` error about `repaired_names()`.
 * `set_Names()` now errors for zero-length `nms` (it gave all-`NA` names); use `nms = NULL` to remove names.
 * `%[[%` now errors if `y` does not select exactly 1 value of the same type from each element of a list (it dropped missing elements and spliced longer ones, so the result was out of line with `x`; mixed types were coerced), and returns `NULL` for an empty list.

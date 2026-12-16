@@ -56,3 +56,49 @@ test_that("be_quiet() can still error out", {
   expect_true(is.na(median(c(x, NA_real_))))
   expect_equal(fun(c(x, NA_real_)), median(x))
 })
+
+test_that("be_safe(), be_quiet() and be_hard() require a function", {
+  msg <- "`.f` must be a function."
+  expect_error(be_safe("log"), msg, fixed = TRUE)
+  expect_error(be_quiet(1), msg, fixed = TRUE)
+  expect_error(be_hard("log"), "is.function")
+})
+
+test_that("be_quiet() leaves no sink or connection open, also after an error", {
+  n_sink <- sink.number()
+  n_con  <- nrow(showConnections())
+  be_quiet(function() 1)()
+  expect_error(be_quiet(function() stop("boom"))(), "boom")
+  expect_equal(sink.number(), n_sink)
+  expect_equal(nrow(showConnections()), n_con)
+})
+
+test_that("print() of a hard-coded function shows its arguments", {
+  out <- capture.output(print(be_hard(round, digits = 2)))
+  expect_equal(out[1L], "Hard-coded function: round()")
+  expect_match(out[3L], "digits 2")
+  # a vector argument is collapsed
+  out <- capture.output(print(be_hard(quantile, probs = c(0.1, 0.9))))
+  expect_match(out[3L], "probs 0.1, 0.9", fixed = TRUE)
+})
+
+test_that("print() of a hard-coded function copes with odd arguments", {
+  # a function argument failed in `paste()`; an unnamed argument made the
+  # data frame of arguments fail
+  out <- capture.output(res <- print(be_hard(sapply, FUN = mean)))
+  expect_match(out[3L], "FUN.*function")
+  expect_s3_class(res, "hard_coded")
+  expect_no_error(capture.output(print(be_hard(round, 2))))
+  expect_no_error(capture.output(print(be_hard(round))))   # no arguments
+  expect_no_error(capture.output(print(be_hard(c, NULL))))
+})
+
+test_that("an inline function is named '<anonymous>', not its source", {
+  h <- be_hard(function(x, y) x + y, y = 1)
+  expect_equal(h(2), 3)
+  expect_equal(capture.output(print(h))[1L],
+               "Hard-coded function: <anonymous>()")
+  # a namespaced function keeps its name
+  expect_equal(capture.output(print(be_hard(stats::median)))[1L],
+               "Hard-coded function: stats::median()")
+})

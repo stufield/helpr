@@ -72,6 +72,9 @@ NULL
 #'
 #' @export
 be_safe <- function(.f, otherwise = NULL) {
+  # as `be_hard()`; a non-function gave "could not find function .f" only
+  # when the *returned* function was called, far from the mistake
+  stopifnot("`.f` must be a function." = is.function(.f))
   function(...) {
     tryCatch(list(result = .f(...), error = NULL), error = function(e) {
       list(result = otherwise, error = e$message)
@@ -92,6 +95,7 @@ be_safe <- function(.f, otherwise = NULL) {
 #'
 #' @export
 be_quiet <- function(.f) {
+  stopifnot("`.f` must be a function." = is.function(.f))
   function(...) {
     warnings <- character(0)
     wHandler <- function(w) {
@@ -104,9 +108,9 @@ be_quiet <- function(.f) {
       invokeRestart("muffleMessage")
     }
     temp <- file()
-    sink(temp)
+    sink(temp)   # nolint: undesirable_linter.
     on.exit({
-      sink(NULL)
+      sink(NULL)   # nolint: undesirable_linter.
       close(temp)
     })
     result <- withCallingHandlers(.f(...),
@@ -134,8 +138,16 @@ be_hard <- function(.f, ...) {
   new <- function(...) {
     do.call(.f, c(args, `...` = quote(...)))
   }
+  # name of the function for `print()`; an inline function has no name and
+  # `deparse()` of it was several lines (of its source) long
+  fn <- substitute(.f)
+  fn_name <- if ( is.symbol(fn) || (is.call(fn) && identical(fn[[1L]], quote(`::`))) ) {
+    deparse1(fn)
+  } else {
+    "<anonymous>"
+  }
   structure(new, class = c("hard_coded", "function"), args = args,
-            modified_fn = as.name(deparse(substitute(.f))))
+            modified_fn = as.name(fn_name))
 }
 
 #' @noRd
@@ -144,9 +156,19 @@ print.hard_coded <- function(x, ...) {
   fn <- attr(x, "modified_fn")
   cat("Hard-coded function: ", fn, "()\n", sep = "")
   args <- attr(x, "args")
-  vals <- vapply(args, paste, collapse = ", ", "")
+  # `paste()` fails for a function (or other non-vector) argument, and
+  # `names()` is `NULL` for unnamed arguments
+  fmt <- function(.x) {
+    if ( is.atomic(.x) && !is.null(.x) ) {
+      paste(.x, collapse = ", ")
+    } else {
+      paste(deparse(.x), collapse = " ")
+    }
+  }
+  vals <- vapply(args, fmt, "")
   print(
-    data.frame(arg = names(args), value = vals),
+    data.frame(arg = names(args) %||% character(length(args)),
+               value = unname(vals)),
     row.names = FALSE, right = FALSE
   )
   invisible(x)
