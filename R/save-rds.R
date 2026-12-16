@@ -28,6 +28,8 @@
 #' }
 #' @export
 save_rds <- function(object, file) {
+  # a vector `file` failed in an `if ()` with "the condition has length > 1"
+  stopifnot("`file` must be a single path." = is_chr(file) && !is.na(file))
   ext <- file_ext(file)
   if ( "rds" != tolower(ext) ) {
     stop(paste("Incorrect file extension to `*.rds` file:", value(ext)), call. = FALSE)
@@ -44,6 +46,7 @@ save_rds <- function(object, file) {
 #'   serialized `*.rda` compressed files.
 #' @export
 save_rda <- function(..., file) {
+  stopifnot("`file` must be a single path." = is_chr(file) && !is.na(file))
   ext <- file_ext(file)
   if ( "rda" != tolower(ext) ) {
     stop(paste("Incorrect file extension to `*.rda` file:",
