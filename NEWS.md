@@ -6,6 +6,8 @@
 
 ## Minor improvements and fixes
 
+* `normal_k2_mixture()` no longer ignores a supplied `start_mu`, `start_sd`, or `start_pi` when another entry of `pars` is `NULL` or absent; all of them were replaced by random starts. A `pars` list with only some entries (e.g. `list(start_mu = c(2, 10))`) now works; it was an error.
+* `normal_k2_mixture()` now gives clear errors for bad `data` (not numeric, missing or infinite values, fewer than 4 values, or all equal) and bad `pars` (wrong length, a non-positive `start_sd`, a `start_pi` outside (0, 1)). Before, these gave "missing value where TRUE/FALSE needed" or were accepted. Small samples no longer fail in the random starting values.
 * `normal_k2_mixture()` now takes the variances of each component about the updated means in its EM step, as in the cited reference (Hastie, Tibshirani and Friedman, Algorithm 8.1). It was about the previous means; results agree to the convergence tolerance, but the first iterations are now faster and the log-likelihood is guaranteed not to decrease.
 * `dots_list2()` now keeps every argument when `!!!` is used, e.g. `f(!!!list(a = 1), b = 2)` returned only `a`; `!!!` can also be used more than once.
 * `diff_vecs()` no longer errors when an argument is a long inline call, e.g. `diff_vecs(c("a", "b", ...), y)`; the list names are now built with `deparse1()`.

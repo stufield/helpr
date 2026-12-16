@@ -42,7 +42,14 @@ em_1_step <- function(y, mu1, mu2, sd1, sd2, pi_hat) {
 #' @importFrom stats rexp rnorm runif sd
 #' @noRd
 choose_init <- function(y, k = 2) {
-  bins   <- split(y, sample(1:k, length(y), replace = TRUE))
+  # every bin needs >= 2 values for `sd()`; redraw otherwise. A bin of 0 or
+  # 1 values gave `NA`, and an obscure error, for small `y`. For a normal
+  # draw the first sample is kept, so the RNG stream is unchanged.
+  repeat {
+    idx <- sample(1:k, length(y), replace = TRUE)
+    if ( all(tabulate(idx, k) >= 2L) ) break
+  }
+  bins   <- split(y, idx)
   emp_mu <- vapply(bins, mean, numeric(1))
   emp_sd <- vapply(bins, sd, numeric(1))
   if ( any(emp_sd == 0) ) {
@@ -53,13 +60,98 @@ choose_init <- function(y, k = 2) {
   list(start_mu = mu_k, start_sd = sigma_k, start_pi = runif(1))
 }
 
+#' Check the Data
+#'
+#' @param data The `data` of [normal_k2_mixture()].
+#' @return `NULL`, invisibly; errors if `data` can't be fit.
+#' @noRd
+check_mixture_data <- function(data) {
+  if ( !is.numeric(data) || anyNA(data) || any(is.infinite(data)) ) {
+    stop("`data` must be a numeric vector without missing or infinite values.",
+         call. = FALSE)
+  }
+  if ( length(data) < 4L || sd(data) == 0 ) {
+    stop("`data` must have at least 4 values, which are not all equal.",
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+#' Check the Starting Parameters
+#'
+#' Names, lengths and ranges of the user supplied `pars`. `NULL` entries
+#' (and absent ones) are allowed; they are filled in later.
+#'
+#' @param pars A list, see [normal_k2_mixture()].
+#' @return `pars`, with all 3 entries present (`NULL` if not supplied).
+#' @noRd
+check_start_pars <- function(pars) {
+  good_names <- c("start_mu", "start_sd", "start_pi")
+  if ( !is.list(pars) || any(!names(pars) %in% good_names) ) {
+    signal_oops("Pars arg is:", value(names(pars)))
+    signal_info("Should be:", value(good_names))
+    stop(
+      "Check spelling of list names for `pars =` argument.",
+      call. = FALSE
+    )
+  }
+  # (the old code also accepted e.g. `start_pi = 1.5` or a negative sd)
+  ok_num <- function(.x, n) {
+    is.numeric(.x) && length(.x) == n && all(is.finite(.x))
+  }
+  is_ok <- list(
+    start_mu = function(.x) ok_num(.x, 2L),
+    start_sd = function(.x) ok_num(.x, 2L) && all(.x > 0),
+    start_pi = function(.x) ok_num(.x, 1L) && .x > 0 && .x < 1
+  )
+  msg <- c(
+    start_mu = "`start_mu` must be 2 finite numbers.",
+    start_sd = "`start_sd` must be 2 positive numbers.",
+    start_pi = "`start_pi` must be 1 number between 0 and 1."
+  )
+  for ( nm in names(pars) ) {
+    if ( !is.null(pars[[nm]]) && !is_ok[[nm]](pars[[nm]]) ) {
+      stop(msg[[nm]], call. = FALSE)
+    }
+  }
+  pars[good_names] <- pars[good_names]   # add absent names as NULL
+  pars
+}
+
+#' Fill in Missing Starting Parameters
+#'
+#' Replace only the `NULL` entries of `pars` with random starts.
+#' Before, `names(nulls)` (all names) was used in place of the names of
+#' the `NULL` ones, so *every* entry was replaced as soon as any was
+#' `NULL`; e.g. a supplied `start_mu` was silently ignored.
+#'
+#' @param pars A list from `check_start_pars()`.
+#' @param data The data.
+#' @noRd
+fill_start_pars <- function(pars, data) {
+  nulls <- vapply(pars, is.null, NA)
+  if ( any(nulls) ) {
+    null_nms <- names(nulls)[nulls]           # which are NULL
+    def_pars <- choose_init(y = data, k = 2)  # get start pars
+    pars[null_nms] <- def_pars[null_nms]      # replace NULLs with starts
+  }
+  pars
+}
+
 #' 2-distribution (k2) Gaussian Mixture Model
 #'
 #' Estimates the parameters of a 2 distribution mixture model
 #' via expectation maximization.
 #'
-#' @param data `numeric(n)`.
-#' @param pars Initial values for `start_mu`, `start_sd`, and `start_pi`.
+#' @param data `numeric(n)`. At least 4 finite values that are not all equal.
+#' @param pars A named list of initial values: `start_mu` (2 means),
+#'   `start_sd` (2 positive standard deviations), and `start_pi`
+#'   (the mixing proportion of the 2nd component, in (0, 1)).
+#'   Any that are `NULL` or absent are chosen at random, so set a seed
+#'   (e.g. `set.seed()`) for reproducible results. The order of the 2
+#'   components in the result depends on the starting values. A single
+#'   random start can end in a poor local optimum (compare
+#'   the final `loglik` over several seeds, or supply `pars`).
 #' @param max_iter `integer(1)`. Max number of iterations to perform.
 #' @param max_restarts `integer(1)`. Max number of restarts to perform.
 #' @param eps `double(1)`. Machine precision for when to stop the algorithm.
@@ -83,24 +175,9 @@ normal_k2_mixture <- function(data, pars = list(start_mu = NULL,
                               max_restarts = 25,
                               eps = 1e-08) {
 
-  good_names <- c("start_mu", "start_sd", "start_pi")
-
-  if ( any(!names(pars) %in% good_names) ) {
-    signal_oops("Pars arg is:", value(names(pars)))
-    signal_info("Should be:", value(good_names))
-    stop(
-      "Check spelling of list names for `pars =` argument.",
-      call. = FALSE
-    )
-  }
-
-  nulls <- vapply(pars, is.null, NA)
-
-  if ( any(nulls) ) {
-    null_nms <- names(nulls)                 # which are NULL
-    def_pars <- choose_init(y = data, k = 2) # get start pars
-    pars[null_nms] <- def_pars[null_nms]     # replace NULLs with starts
-  }
+  check_mixture_data(data)
+  pars <- check_start_pars(pars)
+  pars <- fill_start_pars(pars, data)
 
   mu_par     <- pars$start_mu
   sigma_par  <- pars$start_sd
