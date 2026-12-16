@@ -37,12 +37,30 @@
 #' @importFrom stats addmargins
 #' @export
 cross_tab <- function(data, ..., useNA = "ifany") {
-  lgl <- tryCatch(list(...), error = function(e) NULL)
-  if ( !is.null(lgl) ) {
-    stop("Must pass naked strings to `cross_tab()`, not ",
-         value(lgl), ".", call. = FALSE)
+  exprs <- as.list(substitute(list(...)))[-1L]
+  env   <- parent.frame()
+  named <- if ( is.null(names(exprs)) ) rep(FALSE, length(exprs)) else names(exprs) != ""
+
+  # Catch a column *name* passed as a string or held in a variable. The
+  # old check evaluated `list(...)` and so also fired whenever a variable
+  # with the same name as a column existed in the calling environment,
+  # e.g. `cyl <- "x"; cross_tab(mtcars, cyl)`.
+  # A symbol that is a column of `data` is always fine.
+  for ( e in exprs[!named] ) {
+    val <- if ( is.character(e) ) {
+      e
+    } else if ( is.symbol(e) && !as.character(e) %in% names(data) ) {
+      get0(as.character(e), envir = env, mode = "character")
+    }
+    if ( !is.null(val) ) {
+      stop("Must pass naked strings to `cross_tab()`, not ",
+           value(val), ".", call. = FALSE)
+    }
   }
-  table2 <- be_hard(table, useNA = useNA)
-  expr   <- substitute(table2(...))
-  with(data, eval(expr)) |> addmargins()
+
+  # Evaluate in `data`, falling back on the *caller's* environment (not
+  # this function's frame), so `cross_tab(df, x > thr)` finds a local `thr`.
+  # The `table()` function is embedded so a user's `table` can't mask it.
+  cl <- as.call(c(list(base::table), exprs, list(useNA = useNA)))
+  addmargins(eval(cl, envir = data, enclos = env))
 }
