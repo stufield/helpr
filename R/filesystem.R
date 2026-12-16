@@ -150,6 +150,13 @@ is.dir <- function(x) {
 #'
 #' @export
 ls_dir <- function(dir = ".", regexp = NULL, all = FALSE, ...) {
+  # `full.names = dir != "."` (below) is a single value: a vector of
+  # directories gave only the first one's prefix, so paths of the others
+  # came back without their directory
+  stopifnot(
+    "`dir` must be a single directory path." =
+      is.character(dir) && length(dir) == 1L && !is.na(dir)
+  )
   # "C" collation orders files identically across platforms; the user's
   # locale is restored on exit, also if dir() errors
   old <- Sys.getlocale("LC_COLLATE")
@@ -172,7 +179,17 @@ ls_dir <- function(dir = ".", regexp = NULL, all = FALSE, ...) {
 info_dir <- function(dir = ".", ...) {
   x <- ls_dir(dir, ...)
   if ( length(x) == 0L ) {
-    return(character(0))
+    # was `character(0)`: a different type to the tibble of a non-empty
+    # directory, so e.g. `info_dir(d)$size` failed for an empty `d`
+    return(
+      tibble::tibble(
+        path = as_helpr_path(character(0)), type = character(0),
+        size = as_helpr_bytes(numeric(0)), permissions = character(0),
+        modified = .POSIXct(numeric(0)), user = character(0),
+        group = character(0), changed = .POSIXct(numeric(0)),
+        accessed = .POSIXct(numeric(0))
+      )
+    )
   }
   tbl <- file.info(x)[, c("size", "isdir", "mode", "ctime",
                           "mtime", "atime", "uname", "grname")]
