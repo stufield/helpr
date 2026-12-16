@@ -362,3 +362,22 @@ test_that("`[[.as_helpr_bytes` retains the fs_bytes class", {
   expect_equal(x[[2L]], as_helpr_bytes(200))
   expect_equal(x[[3L]], as_helpr_bytes(300))
 })
+
+test_that("`format.helpr_bytes()` handles fractional and negative sizes", {
+  # 0.5 gave "512NA" (unit `NA`); -5 gave "NaNNA" with a warning
+  expect_no_warning(out <- format(as_helpr_bytes(c(0.5, -5, 0, 1))))
+  expect_equal(trimws(out), c("0.5B", "-5B", "0", "1B"))
+  expect_equal(trimws(format(as_helpr_bytes(-1536))),
+               paste0("\033[01;34m-1.5K\033[0m"))
+})
+
+test_that("`format.helpr_bytes()` keeps `NA` and the largest unit", {
+  expect_equal(trimws(format(as_helpr_bytes(NA))), "NA")
+  expect_equal(trimws(format(as_helpr_bytes(c(NA, 1)))), c("NA", "1B"))
+  expect_match(format(as_helpr_bytes(2^90)), "1024Y")   # capped at the last unit
+})
+
+test_that("`byte_units` does not mask `base::units()`", {
+  expect_false(exists("units", envir = asNamespace("helpr"), inherits = FALSE))
+  expect_true(exists("byte_units", envir = asNamespace("helpr"), inherits = FALSE))
+})
