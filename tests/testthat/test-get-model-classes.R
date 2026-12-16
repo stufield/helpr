@@ -50,3 +50,9 @@ test_that("`get_model_classes()` works for glm with binomial family", {
   expect_error(get_model_classes(fit),
                "Unable to determine the classes for this `glm` model.")
 })
+
+test_that("`get_model_classes()` uses a `classes` element of a glm, if present", {
+  fit <- glm(class_integer ~ x, family = "binomial")
+  fit$classes <- c("no", "yes")
+  expect_equal(get_model_classes(fit), c("no", "yes"))
+})
