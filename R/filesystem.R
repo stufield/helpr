@@ -249,7 +249,8 @@ set_file_ext <- function(file, ext) {
 
 
 # Bytes ----
-units <- c("B" = 1, "K" = 1024, "M" = 1024^2, "G" = 1024^3, "T" = 1024^4,
+# `byte_units`, not `units`, which masked `base::units()` inside the package
+byte_units <- c("B" = 1, "K" = 1024, "M" = 1024^2, "G" = 1024^3, "T" = 1024^4,
            "P" = 1024^5, "E" = 1024^6, "Z" = 1024^7, "Y" = 1024^8)
 
 #' @describeIn filesystem
@@ -265,9 +266,12 @@ as_helpr_bytes <- function(x) {
 format.helpr_bytes <- function(x, scientific = FALSE, digits = 3,
                             drop0trailing = TRUE, ...) {
   bytes <- unclass(x)
-  exponent <- pmin(floor(log(bytes, 1024)), length(units) - 1L)
+  # Work from the absolute size and keep the exponent in [0, 8]. `log()` of a
+  # size below 1 is negative (0.5 gave an exponent of -1, so unit `NA`: "512NA")
+  # and of a negative size `NaN` with a warning ("NaNNA"); 0 is `-Inf`.
+  exponent <- pmin(pmax(floor(log(abs(bytes), 1024)), 0), length(byte_units) - 1L)
   res  <- round(bytes / 1024^exponent, 2)
-  unit <- ifelse(exponent == 0, "B", names(units)[exponent + 1])
+  unit <- ifelse(exponent == 0, "B", names(byte_units)[exponent + 1])
 
   # Zero bytes
   res[bytes == 0]  <- 0
