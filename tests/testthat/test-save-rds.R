@@ -113,3 +113,10 @@ test_that("`save_rda()` saves several objects and they load back", {
   expect_setequal(ls(e), c("x1", "x2"))
   expect_equal(get_compression(f), "xz")
 })
+
+test_that("`get_compression()` is 'none' for an uncompressed `*.rda`", {
+  x <- seq(100)
+  f <- withr::local_tempfile(fileext = ".rda")
+  save(x, file = f, compress = FALSE)
+  expect_equal(get_compression(f), "none")
+})

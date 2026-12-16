@@ -69,3 +69,22 @@ test_that("`write_text()` does not overwrite unless asked, and returns a flag", 
   expect_true(write_text(path, "new", overwrite = TRUE))
   expect_equal(read_text(path), "new")
 })
+
+test_that("`eol_for()` gives CRLF on windows and LF elsewhere", {
+  expect_equal(eol_for("windows"), "\r\n")
+  expect_equal(eol_for("Windows"), "\r\n")
+  expect_equal(eol_for("unix"), "\n")
+  expect_equal(eol_for("anything"), "\n")
+})
+
+test_that("`write_text()` writes the line ending of this OS, as UTF-8", {
+  withr::local_options(list(signal.quiet = TRUE))
+  path <- withr::local_tempfile(fileext = ".txt")
+  write_text(path, c("a\nb", "caf\u00e9"))
+  bytes <- readBin(path, "raw", 100L)
+  eol <- charToRaw(eol_for(.Platform$OS.type))
+  # embedded newlines are converted too: a, eol, b, eol, café (2 bytes for é)
+  expect_equal(bytes, c(charToRaw("a"), eol, charToRaw("b"), eol,
+                        charToRaw("caf"), as.raw(c(0xc3, 0xa9)), eol))
+  expect_equal(read_text(path), c("a", "b", "caf\u00e9"))
+})

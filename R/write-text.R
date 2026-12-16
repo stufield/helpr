@@ -29,7 +29,7 @@ write_text <- function(path, lines, overwrite = FALSE) {
     return(invisible(FALSE))
   }
   signal_done("Writing", value(path))
-  eol <- switch(tolower(.Platform$OS.type), windows = "\r\n", "\n")
+  eol <- eol_for(.Platform$OS.type)
   con <- file(path, open = "wb", encoding = "utf-8")
   on.exit(close(con))
   lines <- gsub("\r?\n", eol, lines)
@@ -156,4 +156,9 @@ tex_escape <- function(x) {
   regmatches(x, hits) <- lapply(regmatches(x, hits), function(.m) unname(map[.m]))
   x[na] <- NA_character_   # `regmatches<-` turns NA into "NA"
   x
+}
+
+# Line ending for an OS type; a function so both can be tested on one OS
+eol_for <- function(os) {
+  switch(tolower(os), windows = "\r\n", "\n")
 }

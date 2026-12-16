@@ -560,3 +560,14 @@ test_that("`oct2sym()` and `as_symperm()` map every octal digit", {
   expect_error(oct2sym(-1), "s >= 0", fixed = TRUE)
   expect_equal(as_symperm(as.octmode("700")), "rwx------")
 })
+
+test_that("`format.helpr_bytes()` colours each unit differently, 'B' and 'E' not", {
+  col <- function(b) sub("^(\033\\[[0-9;]*m).*$", "\\1", format(as_helpr_bytes(b)))
+  expect_equal(col(1024), "\033[01;34m")        # K
+  expect_equal(col(1024^2), "\033[01;31m")      # M
+  expect_equal(col(1024^3), "\033[01;35m")      # G
+  expect_equal(col(1024^4), "\033[01;32m")      # T
+  expect_equal(col(1024^5), "\033[01;36m")      # P
+  expect_false(grepl("\033", format(as_helpr_bytes(1024^6))))   # E
+  expect_false(grepl("\033", format(as_helpr_bytes(100))))      # B
+})
