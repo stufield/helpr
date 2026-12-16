@@ -7,6 +7,7 @@
 ## Minor improvements and fixes
 
 * `save_rds()` and `save_rda()` now error clearly if `file` is not a single path; a vector `file` gave "the condition has length > 1".
+* `add_class(x, NULL)` now returns `x` unchanged, with the warning as before; it also set the implicit class as an explicit `class` attribute.
 * `add_color()` and the `add_style` functions now error with a clear message if `col` is not a single string. `rm_style()` no longer treats a literal `|` as part of a colour code.
 * `write_text()` now errors with "The directory ... does not exist" before it reports writing (a message, a warning, and "cannot open the connection" before), and `path` must be a single string.
 * `get_compression()` now errors with "File not found" for a missing file or directory (a warning and "cannot open the connection" before), and now returns `"none"` for an uncompressed `*.rds` file; it returned `"unknown"`.

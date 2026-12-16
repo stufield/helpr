@@ -24,6 +24,9 @@ add_class <- function(x, class) {
   if ( is.null(class) ) {
     warning("Passing `class = NULL` leaves class(x) unchanged.",
             call. = FALSE)
+    # without this, the implicit class was set as an explicit attribute:
+    # `add_class(1, NULL)` gained `attr(, "class") = "numeric"`
+    return(x)
   }
   if ( any(is.na(class)) ) {
     stop("The `class` param cannot contain `NA`: ", value(class),
