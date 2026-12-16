@@ -39,3 +39,11 @@ test_that("the `is_logspace()` data.frame method gets it right", {
                     c = round(runif(50, 1000, 1500)))
   expect_false(is_logspace(df2))
 })
+
+test_that("`is_logspace()` errors if there is nothing to judge", {
+  msg <- "`x` has no non-missing values"
+  expect_error(is_logspace(numeric(0)), msg, fixed = TRUE)
+  expect_error(is_logspace(c(NA_real_, NA)), msg, fixed = TRUE)
+  expect_error(is_logspace(data.frame(a = letters[1:3])), msg, fixed = TRUE)
+  expect_true(is_logspace(c(NA, 5, 6)))       # NAs are ignored
+})
