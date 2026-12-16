@@ -49,6 +49,15 @@ test_that("keep_it() selects correctly when `...` args passed to `lgl` function"
   )
 })
 
+test_that("keep_it() and discard_it() pass unnamed `...` to `lgl`", {
+  # an unnamed arg was matched to `FUN.VALUE` of `vapply()`, not `lgl`
+  gt <- function(x, y) x > y
+  expect_equal(keep_it(1:5, gt, 2), 3:5)
+  expect_equal(keep_it(1:5, gt, 2), keep_it(1:5, gt, y = 2))
+  expect_equal(discard_it(1:5, gt, 2), 1:2)
+  expect_equal(discard_it(1:5, gt, 2), discard_it(1:5, gt, y = 2))
+})
+
 test_that("keep_it() selects correctly when NAs kick in lgl", {
   expect_equal(
     keep_it(list(a = "A", b = 5, c = 4L), c(TRUE, FALSE, NA)), list(a = "A")
