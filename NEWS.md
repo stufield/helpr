@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `get_outliers()` now returns outliers for non-parametric detection when `x` has missing values; it returned none at all, as `mad()` was `NA`. The parametric limits are now strict, so a value exactly on a limit is not an outlier, and a sample with no spread flags only the values that differ from it (all values were flagged). The docs now state that the fold-change criterion assumes positive values.
 * `enrich_test()` now requires its list input to have exactly the names `n11`, `n1_`, `n_1`, and `n`, and its counts to be non-negative whole numbers without missing values. A misspelt list name was silently treated as missing and the other values were recycled, giving a wrong table; bad counts gave obscure errors.
 * `plot()` for `mix_k2` objects now draws the line where the 2 weighted densities are equal when the 2 standard deviations are equal (it was left out), and no longer warns "NaNs produced" when the densities never cross.
 * `normal_k2_mixture()` no longer ignores a supplied `start_mu`, `start_sd`, or `start_pi` when another entry of `pars` is `NULL` or absent; all of them were replaced by random starts. A `pars` list with only some entries (e.g. `list(start_mu = c(2, 10))`) now works; it was an error.

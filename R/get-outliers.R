@@ -21,7 +21,10 @@
 #'       **Note:** `mad_crit` and `fold_crit` are ignored.
 #'   }
 #'
-#' @param x `numeric(n). A vector of values to evaluate.
+#' @param x `numeric(n)`. A vector of values to evaluate. The fold-change
+#'   criterion of the non-parametric method assumes positive values
+#'   (e.g. RFU, counts), as it uses `x / median(x)`; it is not
+#'   meaningful for values around or below zero.
 #' @param n_sigma `numeric(1)`. The the number of standard
 #'   deviations from the mean a `n_sigma` threshold for outliers.
 #'   Ignored if `type = "nonparametric"`.
@@ -74,11 +77,15 @@ get_outliers <- function(x, n_sigma = 3, mad_crit = 6, fold_crit = 5,
     mu    <- est[["mu"]]
     sigma <- est[["sigma"]]
     crit  <- mu + n_sigma * sigma * c(-1, 1)       # mu +/- sigma
-    idx   <- which(x <= crit[1L] | x >= crit[2L])  # index of outlier values
+    # strictly *outside* the limits, as documented. With `<=`/`>=` and no
+    # spread (`sigma = 0`, so `crit` is `mu` twice) *every* value was flagged
+    idx   <- which(x < crit[1L] | x > crit[2L])  # index of outlier values
     structure(idx, mu = mu, sigma = sigma, crit = crit) # add pars as attr
   } else {
     med       <- median(x, na.rm = TRUE)
-    stat_bool <- abs(x - med) > mad_crit * mad(x, constant = 1)  # stat criterion
+    # `na.rm = TRUE`, as for `median()` above: without it `mad()` is `NA` for
+    # any `x` with a missing value, so *no* outlier was ever returned
+    stat_bool <- abs(x - med) > mad_crit * mad(x, constant = 1, na.rm = TRUE)
     fold_bool <- (x / med > fold_crit) | (med / x > fold_crit)   # FC criterion
     #print(stat_bool); print(fold_bool); print(stat_bool & fold_bool) # nolint
     which(stat_bool & fold_bool)
