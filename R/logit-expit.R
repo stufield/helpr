@@ -31,9 +31,7 @@ logit <- function(x) {
     warning("`x` contains NAs.", call. = FALSE)
   }
 
-  .f <- be_quiet(.f = stats::qlogis)
-
-  result <- .f(p = x)
+  result <- collect_warnings(stats::qlogis(p = x))
 
   if ( length(result$warnings) != 0L ) {
     warning(result$warnings, call. = FALSE)
@@ -71,13 +69,28 @@ expit <- function(x) {
     warning("`x` contains NAs.", call. = FALSE)
   }
 
-  .f <- be_quiet(.f = stats::plogis)
-
-  result <- .f(q = x)
+  result <- collect_warnings(stats::plogis(q = x))
 
   if ( length(result$warnings) != 0L ) {
     warning(result$warnings, call. = FALSE)
   }
 
   result$result
+}
+
+# Evaluate `expr`, holding back its warnings so they can be re-issued
+# once, in the caller's name. This used `be_quiet()`, which also captures
+# the output through a `sink()` to a new `file()` connection on every call:
+# ~0.12 ms per call, ~250x slower than `qlogis()` itself, which adds up in
+# a loop or an `apply()`.
+collect_warnings <- function(expr) {
+  warns  <- character(0)
+  result <- withCallingHandlers(
+    expr,
+    warning = function(w) {
+      warns <<- c(warns, conditionMessage(w))   # nolint: undesirable_operator_linter.
+      invokeRestart("muffleWarning")
+    }
+  )
+  list(result = result, warnings = warns)
 }

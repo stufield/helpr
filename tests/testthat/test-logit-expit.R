@@ -89,3 +89,28 @@ test_that("`expit(logit(x))` and `logit(expit(x))` return x", {
   y <- withr::with_seed(1234L, stats::runif(100L))
   expect_equal(expit(logit(y)), y)
 })
+
+test_that("`logit()` and `expit()` do not open a sink or connection", {
+  # they used `be_quiet()`, which sinks to a new `file()` on every call
+  n_sink <- sink.number()
+  n_con  <- nrow(showConnections())
+  logit(0.5)
+  expit(0)
+  expect_warning(logit(c(-1, 0.5)), "NaNs produced")
+  expect_equal(sink.number(), n_sink)
+  expect_equal(nrow(showConnections()), n_con)
+})
+
+test_that("`logit()` and `expit()` re-issue each warning once", {
+  w <- character(0)
+  withCallingHandlers(
+    logit(c(-1, 0.5, 2)),
+    warning = function(cnd) {
+      w <<- c(w, conditionMessage(cnd))   # nolint: undesirable_operator_linter.
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_equal(w, "NaNs produced")
+  expect_no_warning(expit(c(-Inf, 0, Inf)))
+  expect_equal(expit(c(-Inf, 0, Inf)), c(0, 0.5, 1))
+})

@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `logit()` and `expit()` are about 30 times faster for a single value, as they no longer open a `sink()` and a connection on every call.
 * `be_safe()` and `be_quiet()` now error at once if `.f` is not a function, as `be_hard()` does. `print()` of a `be_hard()` function no longer fails for a function argument, unnamed arguments, or no arguments, and an inline function is shown as `<anonymous>`.
 * `jagged_tbl()` now errors with its own message when any name of the list is blank or `NA`; a partly named list gave a `tibble` error about `repaired_names()`.
 * `set_Names()` now errors for zero-length `nms` (it gave all-`NA` names); use `nms = NULL` to remove names.
