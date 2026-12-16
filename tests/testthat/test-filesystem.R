@@ -467,3 +467,96 @@ test_that("`info_dir()` and `file_find()` error for a missing directory", {
   expect_error(info_dir(nope), "does not exist", fixed = TRUE)
   expect_error(file_find("a", nope), "does not exist", fixed = TRUE)
 })
+
+# Printing ----
+test_that("`print()` of a `helpr_path` lists the paths, returns them invisibly", {
+  x   <- helpr_path("foo", c("a.R", "b.csv", "c"))
+  out <- capture.output(res <- withVisible(print(x)))
+  expect_false(res$visible)
+  # one row; each path is padded to the width of the longest, plus 1
+  expect_equal(rm_style(out), "foo/a.R   foo/b.csv foo/c     ")
+  expect_s3_class(res$value, "helpr_path")
+})
+
+test_that("`print()` of an empty or truncated `helpr_path`", {
+  expect_equal(capture.output(print(as_helpr_path(character(0)))), "character(0)")
+  x <- as_helpr_path(c("a", "b", "c"))
+  out <- capture.output(res <- print(x, max = 2L))
+  expect_equal(rm_style(trimws(out)), "a b")
+  expect_length(res, 2L)
+})
+
+test_that("`multicol()` fills rows of columns that fit the console width", {
+  x <- c("aa", "bb", "cc", "dd", "ee")
+  withr::local_options(list(width = 80L))
+  expect_equal(multicol(x), "aa bb cc dd ee \n")
+  withr::local_options(list(width = 10L))          # 3 columns of width 3
+  expect_equal(multicol(x), c("aa bb cc \n", "dd ee \n"))
+  long <- c("a-long-name", "b-long-name")          # wider than the console
+  expect_equal(multicol(long), paste0(long, "\n"))
+  expect_equal(multicol(character(0)), character(0))
+})
+
+test_that("`multicol()` pads by the width without colour codes", {
+  withr::local_options(list(width = 80L))
+  plain  <- multicol(c("a", "bbb"))
+  styled <- multicol(c(add_style$red("a"), "bbb"))
+  expect_equal(rm_style(styled), plain)
+})
+
+test_that("`colorize_paths()` colours by type, hidden, and symlink", {
+  skip_on_os("windows")   # symlinks
+  d <- withr::local_tempdir()
+  file.create(file.path(d, c("a.R", "b.zip", "c.png", "d.py", "e.txt", ".hid")))
+  dir.create(file.path(d, "sub"))
+  file.symlink(file.path(d, "a.R"), file.path(d, "link"))
+  col <- function(f) colorize_paths(file.path(d, f))
+  expect_match(col("a.R"), "^\033\\[32m")              # green: R
+  expect_match(col("b.zip"), "^\033\\[01;31m")         # red: archive
+  expect_match(col("c.png"), "^\033\\[01;34m")         # blue: image
+  expect_match(col("d.py"), "^\033\\[33m")             # yellow: python
+  expect_equal(col("e.txt"), file.path(d, "e.txt"))    # no colour
+  expect_match(col("sub"), "^\033\\[01;34m")           # blue: directory
+  expect_match(col("link"), "^\033\\[01;36m")          # cyan: symlink
+  expect_match(colorize_paths(".hid"), "^\033\\[01;35m")   # magenta: hidden
+  expect_match(col("a.R"), "\033\\[0m$")                    # closed
+})
+
+test_that("`helpr_bytes` prints formatted, and keeps its class when subset", {
+  x <- as_helpr_bytes(c(1, 1024, 2^20))
+  out <- capture.output(res <- withVisible(print(x)))
+  expect_false(res$visible)
+  expect_equal(rm_style(trimws(out)), "1B 1K 1M")
+  expect_s3_class(x[2L], "helpr_bytes")
+  expect_s3_class(x[[3L]], "helpr_bytes")
+  expect_equal(unclass(x[2:3]), c(1024, 2^20))
+})
+
+test_that("`sum()`, `min()` and `max()` of `helpr_bytes` keep the class", {
+  x <- as_helpr_bytes(c(100, 2000, 30))
+  expect_s3_class(sum(x), "helpr_bytes")
+  expect_equal(unclass(sum(x)), 2130)
+  expect_equal(unclass(min(x)), 30)
+  expect_equal(unclass(max(x)), 2000)
+  expect_s3_class(min(x), "helpr_bytes")
+  expect_s3_class(max(x), "helpr_bytes")
+  expect_equal(unclass(sum(as_helpr_bytes(c(1, NA)), na.rm = TRUE)), 1)
+})
+
+test_that("`helpr_path` and `helpr_bytes` print inside a tibble", {
+  skip_if_not_installed("pillar")
+  tbl <- tibble::tibble(
+    p = as_helpr_path(c("a.R", "b")), s = as_helpr_bytes(c(1024, 5))
+  )
+  out <- rm_style(capture.output(print(tbl)))
+  expect_true(any(grepl("a.R", out, fixed = TRUE)))
+  expect_true(any(grepl("1K", out, fixed = TRUE)))
+  expect_true(any(grepl("5B", out, fixed = TRUE)))
+})
+
+test_that("`oct2sym()` and `as_symperm()` map every octal digit", {
+  expect_equal(vapply(0:7, oct2sym, ""),
+               c("---", "--x", "-w-", "-wx", "r--", "r-x", "rw-", "rwx"))
+  expect_error(oct2sym(-1), "s >= 0", fixed = TRUE)
+  expect_equal(as_symperm(as.octmode("700")), "rwx------")
+})
