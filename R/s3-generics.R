@@ -213,10 +213,21 @@ calc_predictions.default <- function(model, newdata, ...) {
 
 
 # helper stop() for default generics above
+# The generic name is read from the *function position* of the calling
+# method's call. Previously the whole call was deparsed and cut at the
+# first ".", so a long call (deparse() returns a vector) or one with
+# a "." in it gave a garbled message.
 s3_default_stop <- function(.x) {
-  cls   <- class(.x)
-  s3gen <- deparse(sys.calls()[[sys.nframe() - 1L]])
-  s3gen <- sub("\\..*", "", s3gen)
+  cls <- class(.x)
+  fn  <- sys.call(-1L)[[1L]]
+  if ( is.call(fn) ) {
+    fn <- fn[[length(fn)]]   # drop the `pkg::` prefix, if any
+  }
+  s3gen <- if ( is.symbol(fn) || is.character(fn) ) {
+    sub("[.]default$", "", as.character(fn))
+  } else {
+    "generic"                # when called via a function object
+  }
   stop(
     "Could not find a `", s3gen,
     "()` S3 method for this model type: ",
