@@ -78,6 +78,12 @@ is_logspace.default <- function(x) {
 #' @noRd
 #' @export
 is_logspace.numeric <- function(x) {
+  # `median(numeric(0))` is `NA`, which made `if ( is_logspace(x) )` fail
+  # with "missing value where TRUE/FALSE needed"
+  if ( all(is.na(x)) ) {
+    stop("Cannot determine the space: `x` has no non-missing values.",
+         call. = FALSE)
+  }
   stats::median(x, na.rm = TRUE) < 15
 }
 
@@ -107,6 +113,10 @@ is_logspace.soma_adat <- function(x) {
 #' @describeIn logicals
 #'   A general test of whether the numeric vector `x` is
 #'   monotonically *increasing* or *decreasing* in value.
+#'   Ties are allowed (not strict), so `c(1, 1, 2)` is `TRUE`.
+#'   If a missing value makes the answer unknown, `NA` is returned,
+#'   e.g. `c(1, NA, 3)`; it is `FALSE` if the non-missing steps
+#'   already break monotonicity, e.g. `c(1, 3, 2, NA)`.
 #'
 #' @seealso [diff()], [all()]
 #' @examples

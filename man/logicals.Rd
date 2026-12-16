@@ -57,6 +57,10 @@ or the entire data matrix, will be greater than
 
 \item \code{is_monotonic()}: A general test of whether the numeric vector \code{x} is
 monotonically \emph{increasing} or \emph{decreasing} in value.
+Ties are allowed (not strict), so \code{c(1, 1, 2)} is \code{TRUE}.
+If a missing value makes the answer unknown, \code{NA} is returned,
+e.g. \code{c(1, NA, 3)}; it is \code{FALSE} if the non-missing steps
+already break monotonicity, e.g. \code{c(1, 3, 2, NA)}.
 
 \item \code{has_length()}: check that \code{length > 0}.
 

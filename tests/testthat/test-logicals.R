@@ -80,3 +80,29 @@ test_that("is_int() works correctly", {
   expect_false(is_int(1.5))
   expect_false(is_int(TRUE))
 })
+
+test_that("`is_monotonic()` allows ties and either direction", {
+  expect_true(is_monotonic(1:10))
+  expect_true(is_monotonic(10:1))
+  expect_true(is_monotonic(c(1, 1, 2)))     # not strict
+  expect_true(is_monotonic(c(3, 3, 3)))
+  expect_true(is_monotonic(5))              # nothing to compare
+  expect_true(is_monotonic(numeric(0)))
+  expect_false(is_monotonic(c(1, 3, 2)))
+  expect_error(is_monotonic("a"), "is.numeric")
+})
+
+test_that("`is_monotonic()` is `NA` only when a missing value hides the answer", {
+  expect_equal(is_monotonic(c(1, NA, 3)), NA)
+  expect_false(is_monotonic(c(1, 3, 2, NA)))   # already broken
+  expect_true(is_monotonic(c(1, 2, 3, NA)) %in% c(TRUE, NA))
+})
+
+test_that("`is_int_vec()` is TRUE for empty, all-`NA`, and infinite values", {
+  # documented here; these are vacuous or not-fractional
+  expect_true(is_int_vec(numeric(0)))
+  expect_true(is_int_vec(c(NA_real_, NA)))
+  expect_true(is_int_vec(c(1, Inf)))
+  expect_false(is_int_vec(c(1, 1.5)))
+  expect_false(is_int_vec("1"))
+})
