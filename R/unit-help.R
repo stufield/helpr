@@ -64,7 +64,8 @@ expect_snapshot_plot <- function(code, name, type = c("png", "pdf"), ...) {
 save_fig <- function(code, type, gg = TRUE) {
   device <- switch(type, png = grDevices::png, pdf = grDevices::pdf)
   hw <- ifelse(type == "png", 480, 5)
-  path <- tempfile(fileext = ".png")
+  # the extension of the device: a `pdf()` was written to a "*.png" path
+  path <- tempfile(fileext = paste0(".", type))
   device(path, height = hw, width = hw)   # square plot
   withr::defer(dev.off())
   if ( gg ) {

@@ -8,6 +8,7 @@
 
 ## Minor improvements and fixes
 
+* `expect_snapshot_plot(type = "pdf")` now saves the plot to a `*.pdf` file; the temporary file always had a `.png` extension.
 * `save_rds()` and `save_rda()` now error clearly if `file` is not a single path; a vector `file` gave "the condition has length > 1".
 * `add_class(x, NULL)` now returns `x` unchanged, with the warning as before; it also set the implicit class as an explicit `class` attribute.
 * `add_color()` and the `add_style` functions now error with a clear message if `col` is not a single string. `rm_style()` no longer treats a literal `|` as part of a colour code.
