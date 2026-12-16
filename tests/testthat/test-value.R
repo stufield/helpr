@@ -42,3 +42,16 @@ test_that("existing directory removes quotes and adds trailing '/", {
   x <- value(c("_snaps", "ABCD/"))   # ABCD doesn't exist; override with '/'
   expect_equal(unclass(x), "\033[34m_snaps/\033[39m, \033[34mABCD/\033[39m")
 })
+
+test_that("value returns an empty string for zero-length input", {
+  # `all(logical(0))` is TRUE; this used to return "/"
+  expect_equal(unclass(value(character(0))), "")
+  expect_equal(unclass(value(NULL)), "")
+  expect_equal(unclass(value(integer(0))), "")
+  expect_s3_class(value(character(0)), "str_value")
+})
+
+test_that("value formats numbers and collapses with a comma", {
+  withr::local_envvar(TESTTHAT = "false")
+  expect_equal(unclass(value(1:2)), "\033[34m1\033[39m, \033[34m2\033[39m")
+})
