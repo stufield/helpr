@@ -25,7 +25,17 @@
 #' @importFrom stats nls pnorm nls.control mad median IQR coef
 #' @export
 fit_gauss <- function(x, mad = FALSE) {
+  stopifnot("`x` must be numeric." = is.numeric(x))
   x  <- x[!is.na(x)]
+  # these gave "missing value where TRUE/FALSE needed" (no values) or an
+  # `nls()` error that does not say what is wrong with `x`
+  if ( length(x) == 0L ) {
+    stop("`x` has no non-missing values.", call. = FALSE)
+  }
+  if ( !mad && length(x) < 3L ) {
+    stop("`x` must have at least 3 non-missing values for the robust fit.",
+         call. = FALSE)
+  }
   y  <- rank(x, ties.method = "max") / length(x)
   mu <- median(x, na.rm = TRUE)
   # adjust to asymptotic normality
@@ -40,6 +50,10 @@ fit_gauss <- function(x, mad = FALSE) {
   if ( mad ) {
     pars   # return non-parametric (distn-free) estimates
   } else {
+    if ( sigma == 0 ) {
+      stop("`x` has no spread (MAD and IQR are 0); cannot fit a Gaussian. ",
+           "Use `mad = TRUE` to return the estimates.", call. = FALSE)
+    }
     # robust fit
     fit <- nls(
       formula = y ~ pnorm(x, mean = mu, sd = sigma),

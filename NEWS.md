@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `calc_ccc()` now errors for missing values and for fewer than 3 pairs; it returned `NA` for every element, or `NaN` limits. `fit_gauss()` now errors with a clear message for non-numeric `x`, no non-missing values, fewer than 3 values (robust fit), and `x` with no spread (MAD and IQR of 0); these gave obscure errors from `nls()`. Use `mad = TRUE` for estimates with no spread.
 * `get_outliers()` now returns outliers for non-parametric detection when `x` has missing values; it returned none at all, as `mad()` was `NA`. The parametric limits are now strict, so a value exactly on a limit is not an outlier, and a sample with no spread flags only the values that differ from it (all values were flagged). The docs now state that the fold-change criterion assumes positive values.
 * `enrich_test()` now requires its list input to have exactly the names `n11`, `n1_`, `n_1`, and `n`, and its counts to be non-negative whole numbers without missing values. A misspelt list name was silently treated as missing and the other values were recycled, giving a wrong table; bad counts gave obscure errors.
 * `plot()` for `mix_k2` objects now draws the line where the 2 weighted densities are equal when the 2 standard deviations are equal (it was left out), and no longer warns "NaNs produced" when the densities never cross.

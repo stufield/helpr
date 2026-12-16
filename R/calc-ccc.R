@@ -30,6 +30,14 @@ calc_ccc <- function(x, y) {
     is.numeric(x),
     is.numeric(y)
   )
+  # missing values gave `NA` for every element with no hint; the standard
+  # error divides by `k - 2`, so 2 pairs gave `NaN` limits
+  if ( anyNA(x) || anyNA(y) ) {
+    stop("`x` and `y` must not contain missing values.", call. = FALSE)
+  }
+  if ( length(x) < 3L ) {
+    stop("`x` and `y` must have at least 3 pairs of values.", call. = FALSE)
+  }
 
   k   <- length(x)
   sdx <- sd(x)
