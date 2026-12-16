@@ -45,6 +45,12 @@ NULL
 #' @export
 value <- function(x) {
   if ( is.character(x) ) {
+    # TODO: revisit (deferred from the 0.0.4 clean-up; breaking change).
+    #   `is.dir()` hits the file system, so output depends on the working
+    #   directory: value("R") prints `R/` if an `R/` dir exists, else `'R'`.
+    #   Plain strings (e.g. column names) can be formatted as paths by
+    #   accident. Candidate fix: an explicit `path = FALSE` argument, set
+    #   to TRUE by the callers that pass directories (lib_mode, write_text).
     ispath <- is.dir(x) | grepl("/$", x)
     if ( all(ispath) ) {
       x <- paste0(x, "/")
