@@ -313,7 +313,7 @@ add_style <- lapply(setNames(avail_col_sty, avail_col_sty), function(.x) {
 print.helpr_style <- function(x, ...) {
   st <- attr(x, "_style")
   cat(
-    "megaverse styling function, ",
+    "helpr styling function, ",
     st,
     ": ",
     x("example output.\n"),

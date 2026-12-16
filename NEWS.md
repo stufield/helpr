@@ -8,6 +8,7 @@
 
 ## Minor improvements and fixes
 
+* `print()` of an `add_style` function now says "helpr styling function"; it said "megaverse".
 * `expect_snapshot_plot(type = "pdf")` now saves the plot to a `*.pdf` file; the temporary file always had a `.png` extension.
 * `save_rds()` and `save_rda()` now error clearly if `file` is not a single path; a vector `file` gave "the condition has length > 1".
 * `add_class(x, NULL)` now returns `x` unchanged, with the warning as before; it also set the implicit class as an explicit `class` attribute.
