@@ -80,3 +80,9 @@ test_that("`piter()` errors for an unnamed or ragged list", {
                "must be of equal length", fixed = TRUE)
   expect_error(piter(1:3, ~ a), "`.l` must be a list", fixed = TRUE)
 })
+
+test_that("`piter()` names an empty result by a zero-length character element", {
+  out <- piter(list(a = character(0), b = character(0)), ~ paste0(a, b))
+  expect_length(out, 0L)
+  expect_equal(names(out), character(0))
+})

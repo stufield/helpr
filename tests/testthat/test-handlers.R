@@ -102,3 +102,18 @@ test_that("an inline function is named '<anonymous>', not its source", {
   expect_equal(capture.output(print(be_hard(stats::median)))[1L],
                "Hard-coded function: stats::median()")
 })
+
+test_that("be_safe() turns an interrupt into an error, not a result", {
+  interrupt <- function() {
+    signalCondition(structure(class = c("interrupt", "condition"),
+                              list(message = "", call = NULL)))
+  }
+  expect_error(be_safe(interrupt)(), "Terminated by user", fixed = TRUE)
+})
+
+test_that("be_safe() keeps the error message, and `otherwise` for the result", {
+  res <- be_safe(function(x) stop("bad ", x), otherwise = -1)("input")
+  expect_equal(res, list(result = -1, error = "bad input"))
+  ok <- be_safe(function(x) x + 1)(1)
+  expect_equal(ok, list(result = 2, error = NULL))
+})
