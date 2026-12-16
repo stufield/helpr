@@ -2,6 +2,7 @@
 
 ## Minor improvements and fixes
 
+* The default methods of the S3 generics (`fit()`, `tune()`, `get_model_coef()`, etc.) now name the generic correctly in their error message when the call is long or contains a `.`; the message was garbled.
 * `create_form()` now wraps names that are not valid R syntax in backticks, e.g. `"my var"` or `"2x"`; these gave a syntax error. Terms that parse, such as `"log(y)"` or `"x:z"`, are left as written.
 * `cross_tab()` no longer errors when a variable with the same name as a column exists in the calling environment, e.g. `cyl <- "x"; cross_tab(mtcars, cyl)`. It still errors for quoted names and for variables that hold a column name. It now also evaluates expressions in the caller's environment, so `cross_tab(df, x > cutoff)` finds a local `cutoff`.
 * `calc_qvalue()` now gives clear errors for input that gave `NA` q-values or an obscure message: fewer than 2 p-values (1 p-value returned `NA`), missing or out-of-range p-values, a `lambda` vector with fewer than 4 unique values or any value outside [0, 1), and an estimated `pi0` of 0 or less.
