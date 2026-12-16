@@ -2,6 +2,8 @@
 
 ## Minor improvements and fixes
 
+* `p_value_FDR()` now returns `fdr_p` in the original order of `p`. For unsorted `p` the adjusted values were attached to the wrong p-values, e.g. `p_value_FDR(c(0.04, 0.001, 0.03, 0.02, 0.5))$fdr_p` differed from `p.adjust(p, "fdr")`. Re-run any analysis that used `fdr_p` from unsorted input.
+* `p_value_FDR()` now checks `alpha` is a number in [0, 1] (`alpha = 1L` was rejected and `alpha = 5` accepted), checks `p` is in [0, 1], and removes missing p-values with a warning as `p.adjust()` does. Empty or all-`NA` input gives a clear error.
 * `logit()` now accepts a numeric matrix or array and keeps its dimensions; it gave an error before. Integer input still gives an error.
 * `keep_it()` and `discard_it()` now pass unnamed `...` arguments to `lgl`. They were matched to `FUN.VALUE` of `vapply()`, so `keep_it(1:5, f, 2)` returned the wrong result without an error.
 * `helpr_path()` now returns `NA` only for elements with a missing input; a path that contains "NA", such as `DATA/NAME.csv`, was returned as `NA`. It also returns a zero-length path when any input has length zero; `helpr_path(character(0), "a")` returned `"/a"`.
