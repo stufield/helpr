@@ -64,7 +64,7 @@ enrich_test.list <- function(x, ...) {
   stopifnot("`x` must be a list of length 4." = length(x) == 4L)
 
   req <- c("n11", "n1_", "n_1", "n")
-  # all 4 names, exactly; a misspelt name was `NULL` (via `$`, which also
+  # all 4 names, exactly; a misspelled name was `NULL` (via `$`, which also
   # partial matches), so `matrix()` silently recycled the other values
   if ( is.null(names(x)) || !setequal(names(x), req) ) {
     stop(

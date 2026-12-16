@@ -146,7 +146,7 @@ fill_start_pars <- function(pars, data) {
 #' @param data `numeric(n)`. At least 4 finite values that are not all equal.
 #' @param pars A named list of initial values: `start_mu` (2 means),
 #'   `start_sd` (2 positive standard deviations), and `start_pi`
-#'   (the mixing proportion of the 2nd component, in (0, 1)).
+#'   (the mixing proportion of the second component, in (0, 1)).
 #'   Any that are `NULL` or absent are chosen at random, so set a seed
 #'   (e.g. `set.seed()`) for reproducible results. The order of the 2
 #'   components in the result depends on the starting values. A single
