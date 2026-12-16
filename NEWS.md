@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* The `/` and `+` operators on `helpr_path` objects now give `NA` for a missing part (`"a/NA"` before) and a zero-length path for a zero-length part (`"a/"` before), as `helpr_path()` does.
 * `format()` and `print()` of `helpr_bytes` no longer give `"512NA"` for a size below 1 or `"NaNNA"` (with a warning) for a negative size. The internal `units` vector, which masked `base::units()` inside the package, is renamed `byte_units`.
 * `logit()` and `expit()` are about 30 times faster for a single value, as they no longer open a `sink()` and a connection on every call.
 * `be_safe()` and `be_quiet()` now error at once if `.f` is not a function, as `be_hard()` does. `print()` of a `be_hard()` function no longer fails for a function argument, unnamed arguments, or no arguments, and an inline function is shown as `<anonymous>`.
