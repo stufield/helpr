@@ -213,7 +213,9 @@ avail_col_sty <- c(
 #'
 #' @export
 add_color <- function(x, col) {
+  # a vector `col` failed in `switch()` with "EXPR must be a length 1 vector"
   stopifnot(is.character(col))
+  stopifnot("`col` must be a single string." = length(col) == 1L)
   open <- switch(col,
                  red     = "\033[31m",
                  green   = "\033[32m",
@@ -375,4 +377,4 @@ rm_style <- function(x) {
   }
 }
 
-ansi_regex <- "(?:(?:\\x{001b}\\[)|\\x{009b})(?:(?:[0-9]{1,3})?(?:(?:;[0-9]{0,3})*)?[A-M|f-m])|\\x{001b}[A-M]"   # nolint: line_length_linter.
+ansi_regex <- "(?:(?:\\x{001b}\\[)|\\x{009b})(?:(?:[0-9]{1,3})?(?:(?:;[0-9]{0,3})*)?[A-Mf-m])|\\x{001b}[A-M]"   # nolint: line_length_linter.

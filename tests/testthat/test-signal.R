@@ -51,7 +51,7 @@ test_that("error trips if invalid `col` argument is passed", {
   )
   expect_error(
     add_color("foo", c("red", "blue")),  # bad `col` argument
-    "EXPR must be a length 1 vector"
+    "`col` must be a single string."
   )
 })
 
@@ -130,4 +130,19 @@ test_that("`signal_rule()` rules have the same width with coloured text", {
   expect_equal(nchar(rm_style(styled)), nchar(rm_style(plain)))
   # indent of 2, 3 text characters, 2 spaces, and the remaining 33
   expect_equal(nchar(rm_style(plain)), 40L)
+})
+
+test_that("`add_color()` requires a single `col`", {
+  expect_error(add_color("x", character(0)), "`col` must be a single string.",
+               fixed = TRUE)
+})
+
+test_that("`rm_style()` removes colour codes only", {
+  withr::local_envvar(TESTTHAT = "false")
+  str <- add_color("some text", "red")
+  expect_equal(rm_style(str), "some text")
+  expect_equal(rm_style(add_color("a|b", "bold")), "a|b")   # the "|" stays
+  expect_false(has_style("a|b"))
+  expect_false(has_style("[31m not an escape"))
+  expect_equal(rm_style(c("plain", NA)), c("plain", NA))
 })
