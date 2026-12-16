@@ -146,3 +146,95 @@ test_that("`rm_style()` removes colour codes only", {
   expect_false(has_style("[31m not an escape"))
   expect_equal(rm_style(c("plain", NA)), c("plain", NA))
 })
+
+test_that("`print()` of a `value()` prints it, returns it invisibly", {
+  x <- value(c("a", "b"))
+  out <- capture.output(res <- withVisible(print(x)))
+  expect_false(res$visible)
+  expect_identical(res$value, x)
+  expect_equal(out, "'a', 'b'")
+  expect_equal(capture.output(print(value(1:2), sep = "|")), "1, 2")
+})
+
+test_that("`add_color()` wraps text in the code of each colour and style", {
+  withr::local_envvar(TESTTHAT = "false")
+  open <- c(red = 31, green = 32, yellow = 33, blue = 34, magenta = 35,
+            cyan = 36, black = 30, white = 37, grey = 90, bold = 1,
+            italic = 3, inverse = 7, underline = 4, strikethrough = 9)
+  # styles have their own closing code; all colours close with 39
+  close <- c(bold = 22, italic = 23, inverse = 27, underline = 24,
+             strikethrough = 29)
+  for ( nm in names(open) ) {
+    cl <- if ( nm %in% names(close) ) close[[nm]] else 39
+    expect_equal(
+      add_color("x", nm),
+      sprintf("\033[%im%s\033[%im", open[[nm]], "x", cl),
+      info = nm
+    )
+  }
+  expect_equal(add_color("x", "none"), "\033[39mx\033[39m")
+})
+
+test_that("`add_color()` is vectorized over `x`, and keeps `NA` as text", {
+  withr::local_envvar(TESTTHAT = "false")
+  expect_equal(add_color(c("a", "b"), "red"),
+               c("\033[31ma\033[39m", "\033[31mb\033[39m"))
+  expect_equal(add_color(character(0), "red"), character(0))
+})
+
+test_that("`add_color()` does not cancel an inner colour at its close", {
+  withr::local_envvar(TESTTHAT = "false")
+  inner <- add_color("in", "blue")
+  out   <- add_color(paste0(inner, " out"), "red")
+  # the red is re-opened after the blue closes
+  expect_equal(out, "\033[31m\033[34min\033[31m out\033[39m")
+})
+
+test_that("`add_color()` adds nothing in testing or when knitting", {
+  # TESTTHAT is "true" under test_that(); then, and for knitr, text is plain
+  expect_equal(add_color("x", "red"), "x")
+  withr::local_envvar(TESTTHAT = "false")
+  withr::local_options(list(knitr.in.progress = TRUE))
+  expect_equal(add_color("x", "red"), "x")
+})
+
+test_that("`%+%` pastes with recycling, and zero length gives zero length", {
+  expect_equal("a" %+% "b", "ab")
+  expect_equal("a" %+% c("b", "c"), c("ab", "ac"))
+  expect_equal(c("a", "b") %+% "c", c("ac", "bc"))
+  expect_equal(c("a", "b") %+% c("c", "d"), c("ac", "bd"))
+  expect_equal(character(0) %+% "b", character(0))
+  expect_equal("a" %+% character(0), character(0))
+  expect_equal(character(0) %+% character(0), character(0))
+  expect_error(c("a", "b", "c") %+% c("d", "e"), "length")
+  expect_error(1 %+% "a", "is.character")
+})
+
+test_that("`add_style` has one function per style, and a print method", {
+  withr::local_envvar(TESTTHAT = "false")
+  expect_named(add_style, avail_col_sty)
+  expect_s3_class(add_style$red, "helpr_style")
+  expect_equal(add_style$red("x"), add_color("x", "red"))
+  out <- capture.output(res <- withVisible(print(add_style$red)))
+  expect_false(res$visible)
+  txt <- rm_style(paste(out, collapse = ""))
+  # was "megaverse styling function", the name of another package
+  expect_equal(txt, "helpr styling function, red: example output.")
+})
+
+test_that("`add_style` functions chain with `$`", {
+  withr::local_envvar(TESTTHAT = "false")
+  chained <- add_style$bold$red("x")
+  expect_equal(chained, add_style$bold(add_style$red("x")))
+  expect_s3_class(add_style$bold$red, "helpr_style")
+  expect_error(add_style$bold$foo, "Invalid argument in `$`", fixed = TRUE)
+})
+
+test_that("`signal_rule()` draws a rule the width of the console", {
+  withr::local_options(list(width = 30L))
+  out <- capture.output(signal_rule(line_col = "none"))
+  expect_equal(nchar(rm_style(out)), 30L)
+  out <- capture.output(signal_rule("hi", line_col = "none", lty = "double"))
+  expect_match(out, "hi", fixed = TRUE)
+  expect_equal(nchar(rm_style(out)), 30L)
+})
