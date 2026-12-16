@@ -2,6 +2,7 @@
 
 ## Minor improvements and fixes
 
+* `cross_tab()` no longer errors when a variable with the same name as a column exists in the calling environment, e.g. `cyl <- "x"; cross_tab(mtcars, cyl)`. It still errors for quoted names and for variables that hold a column name. It now also evaluates expressions in the caller's environment, so `cross_tab(df, x > cutoff)` finds a local `cutoff`.
 * `calc_qvalue()` now gives clear errors for input that gave `NA` q-values or an obscure message: fewer than 2 p-values (1 p-value returned `NA`), missing or out-of-range p-values, a `lambda` vector with fewer than 4 unique values or any value outside [0, 1), and an estimated `pi0` of 0 or less.
 * `p_value_FDR()` now returns `fdr_p` in the original order of `p`. For unsorted `p` the adjusted values were attached to the wrong p-values, e.g. `p_value_FDR(c(0.04, 0.001, 0.03, 0.02, 0.5))$fdr_p` differed from `p.adjust(p, "fdr")`. Re-run any analysis that used `fdr_p` from unsorted input.
 * `p_value_FDR()` now checks `alpha` is a number in [0, 1] (`alpha = 1L` was rejected and `alpha = 5` accepted), checks `p` is in [0, 1], and removes missing p-values with a warning as `p.adjust()` does. Empty or all-`NA` input gives a clear error.

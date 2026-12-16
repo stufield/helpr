@@ -57,3 +57,39 @@ test_that("`cross_tab()` stops if variable absent", {
     cross_tab(df, foo), "object 'foo' not found"
   )
 })
+
+test_that("`cross_tab()` is not confused by a variable named like a column", {
+  # the old check evaluated `list(...)` and errored whenever a variable
+  # with the same name as a column existed in the calling environment
+  Sample <- "x"
+  expect_equal(c(cross_tab(df, Sample)), c(A = 7, B = 7, C = 6, Sum = 20))
+})
+
+test_that("`cross_tab()` errors for a variable that holds a column name", {
+  var <- "Sample"
+  expect_error(cross_tab(df, var), "Must pass naked strings to", fixed = TRUE)
+  expect_error(cross_tab(df, Sample, var), "Must pass naked strings to",
+               fixed = TRUE)
+})
+
+test_that("`cross_tab()` evaluates expressions using the caller's variables", {
+  f <- function(data) {
+    cutoff <- 10L
+    cross_tab(data, id > cutoff)
+  }
+  tbl <- f(df)
+  expect_equal(c(tbl), c("FALSE" = 10, "TRUE" = 10, Sum = 20))
+})
+
+test_that("`cross_tab()` passes `useNA` and other `table()` args", {
+  d <- df
+  d$Sample[1L] <- NA
+  expect_named(cross_tab(d, Sample), c("A", "B", "C", NA, "Sum"))
+  expect_named(cross_tab(d, Sample, useNA = "no"), c("A", "B", "C", "Sum"))
+  expect_named(dimnames(cross_tab(df, Sample, dnn = "grp")), "grp")
+})
+
+test_that("`cross_tab()` is not masked by a user-defined `table()`", {
+  table <- function(...) stop("masked!")
+  expect_no_error(cross_tab(df, Sample))
+})
