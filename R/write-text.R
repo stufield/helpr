@@ -12,11 +12,18 @@
 #' @export
 write_text <- function(path, lines, overwrite = FALSE) {
   stopifnot(
-    "`path` must be a character path to a file." = is.character(path),
+    "`path` must be a character path to a file." =
+      is.character(path) && length(path) == 1L && !is.na(path),
     "`lines` must be a character of text to write." = is.character(lines),
     "`lines` must be a character of text to write." = length(lines) > 0L
   )
   path <- path.expand(path)
+  # "Writing <path>" was shown, then `file()` failed with "cannot open the
+  # connection" and a warning, if the directory did not exist
+  if ( !dir.exists(dirname(path)) ) {
+    stop("The directory ", value(dirname(path)), " does not exist.",
+         call. = FALSE)
+  }
   if ( !overwrite && file.exists(path) ) {
     signal_oops(value(path), "already exists. Leaving as is.")
     return(invisible(FALSE))
