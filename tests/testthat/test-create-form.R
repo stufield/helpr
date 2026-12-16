@@ -32,3 +32,29 @@ test_that("the calling environment can be easliy captured", {
   expect_equal(ls(environment(form)), c("form", "x"))
   expect_equal(get("x", environment(form)), 1:100)
 })
+
+test_that("non-syntactic names are backticked, syntactic ones are not", {
+  form <- create_form("my class", c("a b", "2x", "ok_1.5"))
+  expect_equal(
+    as.character(form),
+    c("~", "`my class`", "`a b` + `2x` + ok_1.5")
+  )
+  expect_equal(all.vars(form), c("my class", "a b", "2x", "ok_1.5"))
+})
+
+test_that("terms that parse as expressions are left as they are", {
+  form <- create_form("log(y)", "x", "I(z^2)", "a:b")
+  expect_equal(as.character(form), c("~", "log(y)", "x + I(z^2) + a:b"))
+})
+
+test_that("`...` takes features as separate strings or a vector", {
+  expect_equal(create_form("y", "a", "b"), create_form("y", c("a", "b")),
+               ignore_attr = TRUE)
+})
+
+test_that("a formula with backticked names can be used to fit a model", {
+  df <- data.frame(`my y` = c(1, 2, 3, 5), `x 1` = c(1, 2, 4, 5),
+                   check.names = FALSE)
+  fit <- lm(create_form("my y", "x 1"), data = df)
+  expect_equal(names(coef(fit)), c("(Intercept)", "`x 1`"))
+})
