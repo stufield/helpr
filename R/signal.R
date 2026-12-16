@@ -142,10 +142,13 @@ signal_rule <- function(text = "", line_col = NULL,
   if ( is.null(line_col) ) {
     line_col <- ifelse(is_dark_theme(), "none", "black")
   }
+  stopifnot(
+    "`text` must be a single string." = is.character(text) && length(text) == 1L
+  )
   lty   <- match.arg(lty)
   line  <- switch(lty, single = symbl$line, double = symbl$double_line)
   width <- getOption("width") %||% 50L
-  nc    <- nchar(text)
+  nc    <- nchar(rm_style(text))   # colour codes take no width
   if ( nc == 0L ) {
     rule <- add_color(paste(rep.int(line, width), collapse = ""), line_col)
   } else {
