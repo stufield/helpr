@@ -269,3 +269,50 @@ test_that("`plot.mix_k2()` draws each type and restores `par()`", {
   expect_equal(par(c("mar", "mgp")), op)   # nolint: undesirable_linter.
   expect_error(plot(fitted, "foo"), "should be one of")
 })
+
+# Restarts ----
+slow <- list(start_mu = c(6, 6.1), start_sd = c(10, 10), start_pi = 0.5)
+
+test_that("`normal_k2_mixture()` restarts when it does not converge in time", {
+  # seed 6: the slow start is abandoned once, then a random start converges
+  withr::local_options(list(signal.quiet = TRUE))
+  x <- withr::with_seed(6, normal_k2_mixture(y, slow, max_iter = 15))
+  expect_s3_class(x, "mix_k2")
+  expect_gte(x$restarts, 1)
+  expect_lt(x$niter, 15)
+  # the trajectory is the one of the *last* start only
+  expect_length(x$loglik_vec, x$niter)
+  expect_false(any(diff(x$loglik_vec) < -1e-8))
+})
+
+test_that("`normal_k2_mixture()` says when it restarts", {
+  out <- capture.output(
+    withr::with_seed(6, normal_k2_mixture(y, slow, max_iter = 15))
+  )
+  out <- rm_style(out)
+  expect_true(any(grepl("No convergence", out, fixed = TRUE)))
+  expect_true(any(grepl("Restarting with new initial conditions", out, fixed = TRUE)))
+  expect_true(any(grepl("Iteration ...", out, fixed = TRUE)))
+})
+
+test_that("`normal_k2_mixture()` stops after too many restarts", {
+  withr::local_options(list(signal.quiet = TRUE))
+  expect_error(
+    normal_k2_mixture(y, slow, max_iter = 2L, max_restarts = 0L),
+    "Too many restarts", fixed = TRUE
+  )
+  expect_error(
+    withr::with_seed(1, normal_k2_mixture(y, max_iter = 2L, max_restarts = 3L)),
+    "Too many restarts", fixed = TRUE
+  )
+})
+
+test_that("`choose_init()` replaces a zero standard deviation of a bin", {
+  # values repeat, so a bin of identical values has sd = 0 (seed 21 draws one)
+  d   <- c(1, 1, 1, 1, 5, 5, 5, 5, 9, 9)
+  out <- withr::with_seed(21, choose_init(d, k = 2))
+  expect_true(all(out$start_sd > 0 & is.finite(out$start_sd)))
+  expect_length(out$start_mu, 2L)
+  expect_gt(out$start_pi, 0)
+  expect_lt(out$start_pi, 1)
+})
