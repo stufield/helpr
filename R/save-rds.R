@@ -61,6 +61,11 @@ save_rda <- function(..., file) {
 #'   serialized binary file.
 #' @export
 get_compression <- function(file) {
+  # a missing file gave a warning plus "cannot open the connection"
+  stopifnot("`file` must be a single path." = is_chr(file) && !is.na(file))
+  if ( !file.exists(file) || dir.exists(file) ) {
+    stop("File not found: ", value(file), call. = FALSE)
+  }
   magic <- readBin(file, what = "raw", n = 5)
   if ( all(magic[1:2] == c(31, 139)) ) {
     "gzip"
@@ -69,7 +74,10 @@ get_compression <- function(file) {
   } else if ( magic[1L] == 253 && rawToChar(magic[2:5L]) == "7zXZ" ) {
     "xz"
   } else if ( grepl("RD[ABX][1-9]", rawToChar(magic), useBytes = TRUE) ) {
-    "none"
+    "none"   # uncompressed `save()`/`.rda`: "RDX3\n" etc.
+  } else if ( length(magic) >= 2L && magic[1L] %in% as.raw(c(0x41, 0x42, 0x58)) &&
+              magic[2L] == as.raw(0x0a) ) {
+    "none"   # uncompressed `saveRDS()`: "X\n" (binary), "A\n" (ascii), "B\n"
   } else {
     "unknown"
   }

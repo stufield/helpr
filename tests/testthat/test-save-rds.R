@@ -48,3 +48,46 @@ test_that("save_rda() saves serialized objects properly", {
   expect_true(file.exists("out.rda"))
   expect_equal(get_compression("out.rda"), "xz")
 })
+
+test_that("`get_compression()` identifies each type, and uncompressed", {
+  x <- seq(100)
+  f <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(x, f, compress = FALSE)
+  expect_equal(get_compression(f), "none")
+  saveRDS(x, f, compress = "gzip")
+  expect_equal(get_compression(f), "gzip")
+  saveRDS(x, f, compress = "bzip2")
+  expect_equal(get_compression(f), "bzip2")
+  saveRDS(x, f, compress = "xz")
+  expect_equal(get_compression(f), "xz")
+})
+
+test_that("`get_compression()` is 'unknown' for other and very short files", {
+  f <- withr::local_tempfile()
+  writeBin(raw(10), f)                       # NUL bytes
+  expect_equal(get_compression(f), "unknown")
+  writeBin(as.raw(1:2), f)                   # < 5 bytes
+  expect_equal(get_compression(f), "unknown")
+  file.create(f)                             # empty
+  expect_equal(get_compression(f), "unknown")
+  writeLines("just some text", f)
+  expect_equal(get_compression(f), "unknown")
+})
+
+test_that("`get_compression()` errors clearly for a missing file or directory", {
+  # was a warning ("cannot open file") and "cannot open the connection"
+  expect_error(get_compression(withr::local_tempfile()), "File not found",
+               fixed = TRUE)
+  expect_error(get_compression(withr::local_tempdir()), "File not found",
+               fixed = TRUE)
+  expect_error(get_compression(c("a", "b")), "single path", fixed = TRUE)
+  expect_error(get_compression(NA_character_), "single path", fixed = TRUE)
+  expect_no_warning(try(get_compression(withr::local_tempfile()), silent = TRUE))
+})
+
+test_that("`save_rds()` round trips and returns the file invisibly", {
+  f <- withr::local_tempfile(fileext = ".rds")
+  expect_invisible(save_rds(mtcars, f))
+  expect_equal(readRDS(f), mtcars)
+  expect_true(file.exists(save_rds(mtcars, f)))
+})
