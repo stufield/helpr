@@ -98,3 +98,16 @@ test_that("%[[% on an empty list returns NULL", {
   expect_null(list() %[[% "a")
   expect_error(1:3 %[[% 1L)   # not a list
 })
+
+test_that("%||-% returns the lhs when it has length", {
+  expect_equal("a" %||-% "b", "a")
+  expect_equal(1:3 %||-% 0, 1:3)
+  expect_equal(list(1) %||-% 0, list(1))
+  expect_equal(list() %||-% "b", "b")
+})
+
+test_that("`%:::%` fetches a non-exported function from a namespace", {
+  expect_identical("stats" %:::% "sd", stats::sd)
+  expect_identical("helpr" %:::% "is_seq", is_seq)
+  expect_error("stats" %:::% "not_a_function_xyz", "not found")
+})
