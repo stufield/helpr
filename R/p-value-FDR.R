@@ -6,7 +6,9 @@
 #'   from scratch and reported with other elements/steps
 #'   of the procedure.
 #'
-#' @param p A numeric vector of p-values.
+#' @param p A numeric vector of p-values in \verb{[0, 1]}. Missing values
+#'   are removed (with a warning) before the procedure is applied,
+#'   as in [p.adjust()].
 #' @param alpha `numeric(1)`. Significance level in \verb{[0, 1]}.
 #'
 #' @return A `fdr` object. A `tibble` for the step-up procedure.
@@ -16,8 +18,9 @@
 #'   \item{threshold}{The threshold value, corresponding to `alpha * k / m`.}
 #'   \item{p_hat}{Term in the minimum function corresponding to `p * m / k`.}
 #'   \item{fdr}{The FDR-adjusted p-values.}
-#'   \item{idx}{The indices of the original p-values.}
-#'   \item{fdr_p}{The FDR-adjusted p-values ordered by `idx`.}
+#'   \item{idx}{The positions of the sorted p-values in the original `p`.}
+#'   \item{fdr_p}{The FDR-adjusted p-values, in the original order of `p`
+#'     (missing values removed). Equal to `p.adjust(p, "fdr")`.}
 #'   \item{alpha}{The chosen significance threshold.}
 #'
 #' @note You are basically solving for the slope (`k/m`)
@@ -57,14 +60,35 @@
 #' @export
 p_value_FDR <- function(p, alpha = 0.05) {
 
-  if ( !is_dbl(alpha) ) {
+  stopifnot("`p` must be numeric." = is.numeric(p))
+
+  # `is_dbl()` rejected integers (e.g. `1L`) and `NA`, and accepted
+  # values outside [0, 1]; the message said "in [0, 1]" but never checked
+  if ( !is.numeric(alpha) || length(alpha) != 1L || is.na(alpha) ||
+       alpha < 0 || alpha > 1 ) {
     stop("The `alpha =` argument must be a scalar value in [0, 1].",
          call. = FALSE)
   }
-  orig_idx <- order(p)
-  m      <- length(p)
-  p_sort <- sort(p)                    # sorted p-values
-  k_m    <- seq(m) / m                 # calc k/m; the penalty
+
+  # missing p-values are dropped before ranking, as `p.adjust()` does
+  # (`m` counts only the non-missing). `idx` below still refers to
+  # positions in the *original* `p`
+  keep <- !is.na(p)
+  if ( !any(keep) ) {
+    stop("`p` must contain at least one non-missing value.", call. = FALSE)
+  }
+  if ( !all(keep) ) {
+    warning("Removing ", sum(!keep), " missing p-value(s).", call. = FALSE)
+  }
+  if ( any(p[keep] < 0 | p[keep] > 1) ) {
+    stop("All p-values must be in [0, 1].", call. = FALSE)
+  }
+
+  ord      <- order(p[keep])
+  orig_idx <- which(keep)[ord]         # position in the original `p`
+  m      <- sum(keep)
+  p_sort <- p[orig_idx]                # sorted p-values
+  k_m    <- seq_len(m) / m             # calc k/m; the penalty
   thresh <- k_m * alpha                # slope x alpha level
   p_hat  <- pmin(1L, p_sort * k_m^-1)  # calc adjusted p-values; max = 1.0
   # reverse order |> calc cumulative min from hi -> lo |> undo reverse
@@ -77,7 +101,9 @@ p_value_FDR <- function(p, alpha = 0.05) {
     p_hat           = p_hat,
     fdr             = fdr,
     idx             = orig_idx,
-    fdr_p           = fdr[orig_idx], # orig order
+    # undo the sort; `fdr[ord]` is only correct when `ord` is its own
+    # inverse (e.g. n = 2), otherwise values land on the wrong p-value
+    fdr_p           = fdr[order(ord)],
     alpha = ifelse(rev(cummax(rev(p_sort <= thresh))), "sig.", "null")
   ) |> add_class("fdr") |> structure(alpha = alpha)
 }

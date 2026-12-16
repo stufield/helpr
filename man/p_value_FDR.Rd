@@ -10,7 +10,9 @@ p_value_FDR(p, alpha = 0.05)
 \method{plot}{fdr}(x, ...)
 }
 \arguments{
-\item{p}{A numeric vector of p-values.}
+\item{p}{A numeric vector of p-values in \verb{[0, 1]}. Missing values
+are removed (with a warning) before the procedure is applied,
+as in \code{\link[=p.adjust]{p.adjust()}}.}
 
 \item{alpha}{\code{numeric(1)}. Significance level in \verb{[0, 1]}.}
 
@@ -26,8 +28,9 @@ The \code{tibble} contains:
 \item{threshold}{The threshold value, corresponding to \code{alpha * k / m}.}
 \item{p_hat}{Term in the minimum function corresponding to \code{p * m / k}.}
 \item{fdr}{The FDR-adjusted p-values.}
-\item{idx}{The indices of the original p-values.}
-\item{fdr_p}{The FDR-adjusted p-values ordered by \code{idx}.}
+\item{idx}{The positions of the sorted p-values in the original \code{p}.}
+\item{fdr_p}{The FDR-adjusted p-values, in the original order of \code{p}
+(missing values removed). Equal to \code{p.adjust(p, "fdr")}.}
 \item{alpha}{The chosen significance threshold.}
 }
 \description{
