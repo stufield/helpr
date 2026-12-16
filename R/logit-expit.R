@@ -69,13 +69,9 @@ expit <- function(x) {
     warning("`x` contains NAs.", call. = FALSE)
   }
 
-  result <- collect_warnings(stats::plogis(q = x))
-
-  if ( length(result$warnings) != 0L ) {
-    warning(result$warnings, call. = FALSE)
-  }
-
-  result$result
+  # `plogis()` has no warnings of its own to relay (unlike `qlogis()`, which
+  # gives "NaNs produced" outside [0, 1]); the NA/NaN warnings are above
+  stats::plogis(q = x)
 }
 
 # Evaluate `expr`, holding back its warnings so they can be re-issued
