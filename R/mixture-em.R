@@ -17,8 +17,13 @@ em_1_step <- function(y, mu1, mu2, sd1, sd2, pi_hat) {
     pi_hat * dnorm(y, mu2, sd2))
   new_mu1    <- sum((1 - gamma) * y) / sum(1 - gamma)
   new_mu2    <- sum(gamma * y) / sum(gamma)
-  new_var1   <- sum((1 - gamma) * (y - mu1)^2) / sum(1 - gamma) # this is variance
-  new_var2   <- sum(gamma * (y - mu2)^2) / sum(gamma)   # this is variance
+  # The variances are taken about the *new* means (Hastie, Tibshirani and
+  # Friedman, Algorithm 8.1, step 3). They were taken about the old
+  # `mu1`/`mu2`: it reached the same fixed point and the likelihood still
+  # rose in every test, but it is not the M-step of the cited reference,
+  # so monotonicity was not guaranteed and the first steps were slower.
+  new_var1   <- sum((1 - gamma) * (y - new_mu1)^2) / sum(1 - gamma) # variance
+  new_var2   <- sum(gamma * (y - new_mu2)^2) / sum(gamma)           # variance
   new_pi_hat <- mean(gamma)
   LL         <- log((1 - new_pi_hat) * dnorm(y, new_mu1, sqrt(new_var1)) +
                     new_pi_hat * (dnorm(y, new_mu2, sqrt(new_var2))) )
