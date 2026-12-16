@@ -76,10 +76,9 @@ write_latex_tbl <- function(data, path, append = FALSE, include_rn = TRUE,
 
   table <- ifelse(long, "longtable", "tabular")
 
-  data <- data |>
-    set_Names(gsub, pattern = "_", replacement = "\\_", fixed = TRUE)
-  data <- data |>
-    set_rn(gsub("_", "\\_", rownames(data), fixed = TRUE))
+  # names and row names are escaped here; character cells further below
+  names(data) <- tex_escape(names(data))
+  data <- set_rn(data, tex_escape(rownames(data)))
 
   nc <- ifelse(include_rn, ncol(data), ncol(data) - 1L)
   cols <-  paste0("l", strrep("c", nc))
@@ -126,11 +125,28 @@ write_latex_tbl <- function(data, path, append = FALSE, include_rn = TRUE,
 
   chr_idx <- which(vapply(data, is.character, NA))
   for ( i in chr_idx ) {
-    data[[i]] <- gsub("%", "\\\\%", data[[i]])
+    data[[i]] <- tex_escape(data[[i]])
   }
 
   write.table(data, sep = " & ", quote = FALSE, col.names = FALSE,
               row.names = include_rn, eol = "\\\\\n", ...)
   cat(sprintf("\\hline\n\\end{%s}\n", table))
   invisible(path)
+}
+
+# Escape the characters LaTeX treats as special, in a single pass so that
+# the backslashes added are not escaped again. Before, only "_" (names)
+# and "%" (character cells) were escaped, so "x_y" or "a&b" in a cell
+# produced a table that failed to compile.
+tex_escape <- function(x) {
+  map <- c(
+    "\\" = "\\textbackslash{}", "&" = "\\&", "%" = "\\%", "$" = "\\$",
+    "#" = "\\#", "_" = "\\_", "{" = "\\{", "}" = "\\}",
+    "~" = "\\textasciitilde{}", "^" = "\\textasciicircum{}"
+  )
+  na   <- is.na(x)
+  hits <- gregexpr("[\\\\&%$#_{}~^]", x)
+  regmatches(x, hits) <- lapply(regmatches(x, hits), function(.m) unname(map[.m]))
+  x[na] <- NA_character_   # `regmatches<-` turns NA into "NA"
+  x
 }
