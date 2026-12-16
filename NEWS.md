@@ -21,6 +21,10 @@
 * `enrich_test()`, `info_dir()`, `jagged_tbl()`, and `p_value_FDR()` no longer fail when **tibble** is not installed; **tibble** is now in `Imports` (loaded on first use, not at `library(helpr)`).
 * `ls_dir()`, `write_list()`, `write_latex_tbl()`, and the `plot()` methods for `fdr`, `q_value`, and `mix_k2` objects no longer need **withr**; they use base R and restore the original settings on exit, including after an error.
 
+## Maintenance
+
+* Removed the unused internal functions `add_seq()`, `get_analytes()`, `get_meta()`, and `is_soma_adat()`.
+
 ## Known issues
 
 * `value()` formats a string as a directory (trailing `/`, no quotes) when it matches an existing directory, so its output depends on the working directory.
