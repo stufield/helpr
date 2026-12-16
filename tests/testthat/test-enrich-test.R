@@ -51,7 +51,7 @@ test_that("`enrich_test()` S3 methods dispatch correctly", {
 
 test_that("`enrich_test()` list needs exactly the 4 names", {
   msg <- "List must be *named* with: 'n11', 'n1_', 'n_1', 'n'"
-  # a misspelt name was silently `NULL`, so the counts were recycled
+  # a misspelled name was silently `NULL`, so the counts were recycled
   expect_error(enrich_test(list(n11 = 4, n1_ = 7, n_1 = 6, nn = 20)), msg,
                fixed = TRUE)
   expect_error(enrich_test(list(n11 = 4, n1_ = 7, n_1 = 6, n11 = 20)), msg,

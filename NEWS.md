@@ -28,7 +28,7 @@
 * `ls_dir()` now errors if `dir` does not exist ("The directory ... does not
   exist.") or is a file ("... is not a directory."), as `fs::dir_ls()` does, and
   if `dir` is not a single path. It returned an empty result for a missing
-  directory or a file, so a misspelt directory looked empty, and a vector of
+  directory or a file, so a misspelled directory looked empty, and a vector of
   directories returned only the first one's paths with their prefix.
   `info_dir()` and `file_find()` call `ls_dir()`, so they error too. Check the
   path first with `dir.exists()` if you relied on an empty result.
@@ -59,7 +59,7 @@
   also set the implicit class as an explicit `class` attribute.
 * `add_color()` and the `add_style` functions now error with a clear message if
   `col` is not a single string. `rm_style()` no longer treats a literal `|` as
-  part of a colour code.
+  part of a color code.
 * `add_rowid()` and `rn2col()` now error with a clear message if the new column
   already exists; before, the call failed with "undefined columns selected".
 * `add_style` functions now print "helpr styling function"; they printed
@@ -87,7 +87,7 @@
   once.
 * `enrich_test()` now requires its list input to have exactly the names `n11`,
   `n1_`, `n_1`, and `n`, and its counts to be non-negative whole numbers without
-  missing values. A misspelt list name was silently treated as missing and the
+  missing values. A misspelled list name was silently treated as missing and the
   other values were recycled, giving a wrong table; bad counts gave obscure
   errors.
 * `expect_snapshot_plot(type = "pdf")` now saves the plot to a `*.pdf` file; the
@@ -164,7 +164,7 @@
 * `set_Names()` now errors for zero-length `nms` (it gave all-`NA` names); use
   `nms = NULL` to remove names.
 * `signal_rule()` now gives a clear error if `text` is not a single string, and
-  sizes the rule correctly when `text` contains colour codes.
+  sizes the rule correctly when `text` contains color codes.
 * `value()` now returns an empty string for zero-length input;
   `value(character(0))` returned `"/"`.
 * `write_latex_tbl()` now escapes all LaTeX special characters
@@ -182,7 +182,7 @@
 * Added unit tests for most of the package, which had a coverage of 63%; it is
   now above 99%. New test files cover `liter()`, `piter()`, `file_find()`,
   `dots_list2()`, `normal_k2_mixture()`, `p_value_FDR()`, `trim()`, `squish()`,
-  the unit test helpers, the colour and style helpers, the printing of paths and
+  the unit test helpers, the color and style helpers, the printing of paths and
   byte sizes, and the `get_pos_class()` and S3 generic default methods.
 
 ## Known issues

@@ -20,7 +20,7 @@ normal_k2_mixture(
 
 \item{pars}{A named list of initial values: \code{start_mu} (2 means),
 \code{start_sd} (2 positive standard deviations), and \code{start_pi}
-(the mixing proportion of the 2nd component, in (0, 1)).
+(the mixing proportion of the second component, in (0, 1)).
 Any that are \code{NULL} or absent are chosen at random, so set a seed
 (e.g. \code{set.seed()}) for reproducible results. The order of the 2
 components in the result depends on the starting values. A single

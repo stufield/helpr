@@ -497,14 +497,14 @@ test_that("`multicol()` fills rows of columns that fit the console width", {
   expect_equal(multicol(character(0)), character(0))
 })
 
-test_that("`multicol()` pads by the width without colour codes", {
+test_that("`multicol()` pads by the width without color codes", {
   withr::local_options(list(width = 80L))
   plain  <- multicol(c("a", "bbb"))
   styled <- multicol(c(add_style$red("a"), "bbb"))
   expect_equal(rm_style(styled), plain)
 })
 
-test_that("`colorize_paths()` colours by type, hidden, and symlink", {
+test_that("`colorize_paths()` colors by type, hidden, and symlink", {
   skip_on_os("windows")   # symlinks
   d <- withr::local_tempdir()
   file.create(file.path(d, c("a.R", "b.zip", "c.png", "d.py", "e.txt", ".hid")))
@@ -515,7 +515,7 @@ test_that("`colorize_paths()` colours by type, hidden, and symlink", {
   expect_match(col("b.zip"), "^\033\\[01;31m")         # red: archive
   expect_match(col("c.png"), "^\033\\[01;34m")         # blue: image
   expect_match(col("d.py"), "^\033\\[33m")             # yellow: python
-  expect_equal(col("e.txt"), file.path(d, "e.txt"))    # no colour
+  expect_equal(col("e.txt"), file.path(d, "e.txt"))    # no color
   expect_match(col("sub"), "^\033\\[01;34m")           # blue: directory
   expect_match(col("link"), "^\033\\[01;36m")          # cyan: symlink
   expect_match(colorize_paths(".hid"), "^\033\\[01;35m")   # magenta: hidden
@@ -561,7 +561,7 @@ test_that("`oct2sym()` and `as_symperm()` map every octal digit", {
   expect_equal(as_symperm(as.octmode("700")), "rwx------")
 })
 
-test_that("`format.helpr_bytes()` colours each unit differently, 'B' and 'E' not", {
+test_that("`format.helpr_bytes()` colors each unit differently, 'B' and 'E' not", {
   col <- function(b) sub("^(\033\\[[0-9;]*m).*$", "\\1", format(as_helpr_bytes(b)))
   expect_equal(col(1024), "\033[01;34m")        # K
   expect_equal(col(1024^2), "\033[01;31m")      # M

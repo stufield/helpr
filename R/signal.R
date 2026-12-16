@@ -148,7 +148,7 @@ signal_rule <- function(text = "", line_col = NULL,
   lty   <- match.arg(lty)
   line  <- switch(lty, single = symbl$line, double = symbl$double_line)
   width <- getOption("width") %||% 50L
-  nc    <- nchar(rm_style(text))   # colour codes take no width
+  nc    <- nchar(rm_style(text))   # color codes take no width
   if ( nc == 0L ) {
     rule <- add_color(paste(rep.int(line, width), collapse = ""), line_col)
   } else {

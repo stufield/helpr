@@ -122,9 +122,9 @@ test_that("`signal_rule()` requires a single string", {
                fixed = TRUE)
 })
 
-test_that("`signal_rule()` rules have the same width with coloured text", {
+test_that("`signal_rule()` rules have the same width with colored text", {
   withr::local_options(list(width = 40L))
-  withr::local_envvar(TESTTHAT = "false")   # colours on
+  withr::local_envvar(TESTTHAT = "false")   # colors on
   plain  <- capture.output(signal_rule("abc", line_col = "black"))
   styled <- capture.output(signal_rule(add_style$red("abc"), line_col = "black"))
   expect_equal(nchar(rm_style(styled)), nchar(rm_style(plain)))
@@ -137,7 +137,7 @@ test_that("`add_color()` requires a single `col`", {
                fixed = TRUE)
 })
 
-test_that("`rm_style()` removes colour codes only", {
+test_that("`rm_style()` removes color codes only", {
   withr::local_envvar(TESTTHAT = "false")
   str <- add_color("some text", "red")
   expect_equal(rm_style(str), "some text")
@@ -156,12 +156,12 @@ test_that("`print()` of a `value()` prints it, returns it invisibly", {
   expect_equal(capture.output(print(value(1:2), sep = "|")), "1, 2")
 })
 
-test_that("`add_color()` wraps text in the code of each colour and style", {
+test_that("`add_color()` wraps text in the code of each color and style", {
   withr::local_envvar(TESTTHAT = "false")
   open <- c(red = 31, green = 32, yellow = 33, blue = 34, magenta = 35,
             cyan = 36, black = 30, white = 37, grey = 90, bold = 1,
             italic = 3, inverse = 7, underline = 4, strikethrough = 9)
-  # styles have their own closing code; all colours close with 39
+  # styles have their own closing code; all colors close with 39
   close <- c(bold = 22, italic = 23, inverse = 27, underline = 24,
              strikethrough = 29)
   for ( nm in names(open) ) {
@@ -182,7 +182,7 @@ test_that("`add_color()` is vectorized over `x`, and keeps `NA` as text", {
   expect_equal(add_color(character(0), "red"), character(0))
 })
 
-test_that("`add_color()` does not cancel an inner colour at its close", {
+test_that("`add_color()` does not cancel an inner color at its close", {
   withr::local_envvar(TESTTHAT = "false")
   inner <- add_color("in", "blue")
   out   <- add_color(paste0(inner, " out"), "red")
