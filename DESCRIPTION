@@ -17,6 +17,8 @@ License: MIT + file LICENSE
 URL: https://stufield.github.io/helpr
 Depends:
     R (>= 4.4.0)
+Imports:
+    tibble
 Suggests:
     knitr,
     lintr,
@@ -25,7 +27,6 @@ Suggests:
     remotes,
     spelling,
     testthat,
-    tibble,
     withr
 VignetteBuilder:
     knitr

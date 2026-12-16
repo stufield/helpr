@@ -28,7 +28,8 @@
 #' @export
 write_list <- function(x, file, rn_title = NULL, append = FALSE, ...) {
 
-  withr::local_options(list(warn = -1))   # turn off warnings
+  op <- options(warn = -1)   # turn off warnings   # nolint: undesirable_linter.
+  on.exit(options(op), add = TRUE)   # nolint: undesirable_linter.
 
   if ( is.null(names(x)) ) {
     stop(
@@ -48,7 +49,7 @@ write_list <- function(x, file, rn_title = NULL, append = FALSE, ...) {
   }
 
   f <- file(file, open = ifelse(append, "at", "wt"))
-  on.exit(close(f))
+  on.exit(close(f), add = TRUE)
 
   add <- seq_along(x) > 1L
 

@@ -90,7 +90,11 @@ p_value_FDR <- function(p, alpha = 0.05) {
 #'
 #' @export
 plot.fdr <- function(x, ...) {
-  withr::local_par(list(mgp = c(1.5, 0.5, 0), mar = c(3, 3, 3, 1) + 0.1))
+  # restore graphics params on exit, also if a plot call errors
+  op <- par(   # nolint: undesirable_linter.
+    mgp = c(1.5, 0.5, 0), mar = c(3, 3, 3, 1) + 0.1
+  )
+  on.exit(par(op))   # nolint: undesirable_linter.
   k_m <- x[["penalty (k/m)"]]
   plot(k_m, x$p_value, ylim = 0:1, xlim = 0:1,
        main = "P-values by Significance Index",

@@ -105,9 +105,11 @@ calc_qvalue <- function(p, lambda = seq(0, 0.95, 0.01),
 #' @importFrom graphics par abline grid hist lines plot text
 #' @export
 plot.q_value <- function(x, ..., rng = c(0, 0.25)) {
-  withr::local_par(list(mfrow = c(1, 5),
-                        mgp   = c(2, 0.75, 0),
-                        mar   = c(3, 4, 3, 1)))
+  # restore graphics params on exit, also if a plot call errors
+  op <- par(   # nolint: undesirable_linter.
+    mfrow = c(1, 5), mgp = c(2, 0.75, 0), mar = c(3, 4, 3, 1)
+  )
+  on.exit(par(op))   # nolint: undesirable_linter.
   p   <- x$p_value
   ord <- order(p)
 
