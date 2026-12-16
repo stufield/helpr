@@ -35,9 +35,18 @@ helpr_path <- function(..., ext = "") {
   stopifnot(
     "All '...' must be character." = all(vapply(args, is.character, NA))
   )
+  # any zero-length input gives a zero-length path, as in `file.path()`;
+  # `paste()` would silently treat it as "" and return e.g. "/a"
+  if ( length(args) > 0L && any(lengths(args) == 0L) ) {
+    return(as_helpr_path(character(0)))
+  }
+  # find NAs *before* pasting; searching the pasted string for "NA"
+  # wrongly flagged real paths containing it, e.g. "DATA/NAME.csv"
+  n  <- max(0L, lengths(args))
+  na <- Reduce(`|`, lapply(args, function(.x) is.na(rep_len(.x, n))), logical(n))
   args$sep <- .Platform$file.sep
   res <- do.call(paste, args)
-  res <- ifelse(grepl("NA", res), NA_character_, res)  # replace NAs after paste
+  res[na] <- NA_character_
   if ( !missing(ext) ) {
     set_file_ext(res, ext)
   } else {
