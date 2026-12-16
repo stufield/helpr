@@ -349,8 +349,19 @@ equal_likelihood_pt <- function(x) {
   b <- (x$mu[2L] / x$sigma[2L]^2) - (x$mu[1L] / x$sigma[1L]^2)
   cc <- (x$mu[1L]^2 / (2 * x$sigma[1]^2)) - (x$mu[2L]^2 / (2 * x$sigma[2L]^2)) -
     (log(x$sigma[2L] / x$sigma[1L] * x$lambda[1L] / x$lambda[2L]))
-  lik <- numeric(2)
-  lik[1L] <- (-b + sqrt(b^2 - 4 * a * cc)) / (2 * a)
-  lik[2L] <- (-b - sqrt(b^2 - 4 * a * cc)) / (2 * a)
+  if ( abs(a) < sqrt(.Machine$double.eps) ) {
+    # equal variances: the quadratic is a line. Dividing by `a` (0) gave
+    # `NaN`, so no point was returned; e.g. for `mu = c(0, 4)` it is 2
+    lik <- -cc / b
+  } else {
+    disc <- b^2 - 4 * a * cc
+    # no real root: the curves never cross. `sqrt()` of a negative gave
+    # `NaN` and a warning
+    lik <- if ( disc < 0 ) {
+      numeric(0)
+    } else {
+      (-b + c(1, -1) * sqrt(disc)) / (2 * a)
+    }
+  }
   lik[which(lik > min(x$mu) & lik < max(x$mu))]
 }
