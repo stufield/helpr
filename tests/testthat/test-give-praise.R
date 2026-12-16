@@ -22,8 +22,9 @@ test_that("give_praise() is silenced with `signal.quiet` option", {
 })
 
 test_that("give_praise() does nothing in an interactive session", {
-  skip_on_covr()   # the mock of `base::interactive()` is not seen under covr
-  testthat::local_mocked_bindings(interactive = function() TRUE, .package = "base")
+  # mock the package's own wrapper: a mock of `base::interactive()` is ignored
+  # once the package is installed (`R CMD check`, `covr`)
+  testthat::local_mocked_bindings(is_interactive = function() TRUE)
   expect_silent(res <- give_praise())
   expect_null(res)
   expect_invisible(give_praise())

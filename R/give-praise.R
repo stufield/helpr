@@ -18,7 +18,7 @@
 #' withr::with_options(list(signal.quiet = TRUE), give_praise())
 #' @export
 give_praise <- function() {
-  if ( interactive() ) {
+  if ( is_interactive() ) {
     return(invisible())
   }
   x   <- .capitalize(sample(praises$exclamation, 1L))
