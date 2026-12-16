@@ -35,7 +35,7 @@ compact_it(x)
 
 - ...:
 
-  Named arguments passed to `lgl` if it is a function.
+  Additional arguments passed to `lgl` if it is a function.
 
 ## Details
 

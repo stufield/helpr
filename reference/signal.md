@@ -170,46 +170,46 @@ signal_oops("You shall", add_color("not", "red"), "pass!")
 # colors and styles available via add_style()
 add_style
 #> $red
-#> megaverse styling function, red: example output.
+#> helpr styling function, red: example output.
 #> 
 #> $green
-#> megaverse styling function, green: example output.
+#> helpr styling function, green: example output.
 #> 
 #> $yellow
-#> megaverse styling function, yellow: example output.
+#> helpr styling function, yellow: example output.
 #> 
 #> $blue
-#> megaverse styling function, blue: example output.
+#> helpr styling function, blue: example output.
 #> 
 #> $magenta
-#> megaverse styling function, magenta: example output.
+#> helpr styling function, magenta: example output.
 #> 
 #> $cyan
-#> megaverse styling function, cyan: example output.
+#> helpr styling function, cyan: example output.
 #> 
 #> $black
-#> megaverse styling function, black: example output.
+#> helpr styling function, black: example output.
 #> 
 #> $white
-#> megaverse styling function, white: example output.
+#> helpr styling function, white: example output.
 #> 
 #> $grey
-#> megaverse styling function, grey: example output.
+#> helpr styling function, grey: example output.
 #> 
 #> $bold
-#> megaverse styling function, bold: example output.
+#> helpr styling function, bold: example output.
 #> 
 #> $italic
-#> megaverse styling function, italic: example output.
+#> helpr styling function, italic: example output.
 #> 
 #> $underline
-#> megaverse styling function, underline: example output.
+#> helpr styling function, underline: example output.
 #> 
 #> $inverse
-#> megaverse styling function, inverse: example output.
+#> helpr styling function, inverse: example output.
 #> 
 #> $strikethrough
-#> megaverse styling function, strikethrough: example output.
+#> helpr styling function, strikethrough: example output.
 #> 
 
 # These are equivalent

@@ -19,7 +19,7 @@ R over higher level *tidyverse* to keep imports to a minimum.
 remotes::install_github("stufield/helpr")
 
 # or a specific version
-remotes::install_github("stufield/helpr@v0.0.2")
+remotes::install_github("stufield/helpr@v0.0.3")
 ```
 
 ------------------------------------------------------------------------
@@ -40,11 +40,3 @@ library(helpr)
 
 library(help = helpr)
 ```
-
-## Notes about the package
-
-TODO
-
-TODO
-
-TODO

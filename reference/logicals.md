@@ -49,7 +49,11 @@ Logical/boolean
   than 15 if in linear space and less than 10 if log10-transformed.
 
 - `is_monotonic()`: A general test of whether the numeric vector `x` is
-  monotonically *increasing* or *decreasing* in value.
+  monotonically *increasing* or *decreasing* in value. Ties are allowed
+  (not strict), so `c(1, 1, 2)` is `TRUE`. If a missing value makes the
+  answer unknown, `NA` is returned, e.g. `c(1, NA, 3)`; it is `FALSE` if
+  the non-missing steps already break monotonicity, e.g.
+  `c(1, 3, 2, NA)`.
 
 - `has_length()`: check that `length > 0`.
 

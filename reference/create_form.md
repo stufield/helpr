@@ -19,7 +19,9 @@ create_form(response, ..., collapse = c("+", "*"), env = NULL)
 - ...:
 
   quoted strings representing the features/predictors. Used to generate
-  the right-hand side (RHS) of the formula.
+  the right-hand side (RHS) of the formula. Names that are not valid R
+  syntax (e.g. `"my var"`) are wrapped in backticks; terms that parse
+  (e.g. `"log(x)"`) are kept as written.
 
 - collapse:
 

@@ -16,7 +16,9 @@ rep_lgl(x)
 
   A vector of values. Can be one of: `numeric`, `character`, `factor`,
   or `logical`. If the vector is type `double` and NA values are
-  present, they are first removed.
+  present, they are first removed. For `character` (and `factor`) an
+  `NA` is a value of its own, so any `NA` gives `FALSE`. An empty
+  vector, or one with only `NA` values (`double`), gives `FALSE`.
 
 ## Value
 

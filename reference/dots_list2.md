@@ -17,7 +17,11 @@ dots_list2(...)
 
 - ...:
 
-  Arguments to collect in a list. These arguments are dynamic
+  Arguments to collect in a list. These arguments are dynamic. `!!!` may
+  be used on any number of arguments. `dots_list2()` must be called from
+  a function that forwards its own `...`, e.g.
+  `foo <- function(...) dots_list2(...)`; a `!!!` expression is
+  evaluated in the caller of that function.
 
 ## Value
 
@@ -49,7 +53,7 @@ foo(a = 2, b = 4, fun = function(x) mean(x))
 #> $fun
 #> function (x) 
 #> mean(x)
-#> <environment: 0x844214ac0>
+#> <environment: 0x949ea7d20>
 #> 
 
 foo(data.frame(a = 1, b = 2), data.frame(a = 8, b = 4))
@@ -74,6 +78,6 @@ foo(!!!args)
 #> $fun
 #> function (x) 
 #> mean(x)
-#> <environment: 0x844214ac0>
+#> <environment: 0x949ea7d20>
 #> 
 ```

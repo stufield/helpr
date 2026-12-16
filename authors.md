@@ -8,12 +8,12 @@
 ## Citation
 
 Field S (2026). *helpr: Helper Utilities for R*. R package version
-0.0.3, <https://stufield.github.io/helpr>.
+0.0.4, <https://stufield.github.io/helpr>.
 
     @Manual{,
       title = {helpr: Helper Utilities for R},
       author = {Stu Field},
       year = {2026},
-      note = {R package version 0.0.3},
+      note = {R package version 0.0.4},
       url = {https://stufield.github.io/helpr},
     }

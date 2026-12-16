@@ -72,7 +72,7 @@ withr::with_options(list(cli.unicode = FALSE, width = 80L), show_symbols())
 #> continue                ~  lower_block_3           _  dquote_right            "  
 #> pointer                 >  lower_block_4           =  squote_left             '  
 #> info                    i  lower_block_5           =  squote_right            '  
-#> warning                 !  lower_block_6           *  mustache             /\\/  
+#> warning                 !  lower_block_6           *  mustache              /\/  
 #> menu                    =  lower_block_7           #  fancy_question_mark   (?)  
 #> smiley                 :)  lower_block_8           #    
 #> heart                  <3  full_block              #    

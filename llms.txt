@@ -19,7 +19,7 @@ R over higher level *tidyverse* to keep imports to a minimum.
 remotes::install_github("stufield/helpr")
 
 # or a specific version
-remotes::install_github("stufield/helpr@v0.0.2")
+remotes::install_github("stufield/helpr@v0.0.3")
 ```
 
 ------------------------------------------------------------------------
@@ -40,14 +40,6 @@ library(helpr)
 
 library(help = helpr)
 ```
-
-## Notes about the package
-
-TODO
-
-TODO
-
-TODO
 
 # Package index
 
@@ -162,8 +154,8 @@ objects.
 
 - [`add_class()`](https://stufield.github.io/helpr/reference/add_class.md)
   : Add a Class to an Object
-- [`convert2df()`](https://stufield.github.io/helpr/reference/convert2df.md)
-  : Convert R Objects to a Data Frame
+- [`convert_to_tbl()`](https://stufield.github.io/helpr/reference/convert_to_tbl.md)
+  : Convert R Objects to a Tibble
 - [`jagged_tbl()`](https://stufield.github.io/helpr/reference/jagged_tbl.md)
   : Create a Jagged Tibble
 - [`keep_it()`](https://stufield.github.io/helpr/reference/elements.md)
