@@ -16,7 +16,8 @@ test_that("the rowname helpers move rownames safely", {
   expect_true(has_implicit_rn(new))                          # now implicit rn
 
   # moving columns
-  expect_warning(x <- col2rn(mtcars, "id"))   # over-write warning
+  mt <- rn2col(mtcars, "id") |> set_rn(rownames(mtcars))  # add a column "id"
+  expect_warning(x <- col2rn(mt, "id"))   # over-write warning
   expect_s3_class(x, "data.frame")
   expect_false("id" %in% rownames(x))
 
@@ -86,4 +87,25 @@ test_that("`implicit_rn()` doesn't get tricked", {
   expect_false(has_implicit_rn(mtcars))
   expect_true(has_implicit_rn(iris))
   expect_false(has_implicit_rn(data.frame()))
+})
+
+test_that("`rn2col()` and `add_rowid()` error if the column already exists", {
+  df <- data.frame(.rn = 1:2, b = 3:4)
+  expect_error(rn2col(df), "Column '.rn' already exists", fixed = TRUE)
+  expect_error(rn2col(mtcars, "mpg"), "Column 'mpg' already exists",
+               fixed = TRUE)
+  df <- data.frame(.rowid = 1:2, b = 3:4)
+  expect_error(add_rowid(df), "Column '.rowid' already exists", fixed = TRUE)
+  expect_error(add_rowid(mtcars, "cyl"), "Column 'cyl' already exists",
+               fixed = TRUE)
+  # a different name is fine
+  expect_equal(names(add_rowid(df, "id")), c("id", ".rowid", "b"))
+})
+
+test_that("`col2rn()` errors if the column is absent", {
+  df <- data.frame(a = 1:2, row.names = c("x", "y"))
+  expect_error(col2rn(df, "zzz"), "Column 'zzz' not found", fixed = TRUE)
+  expect_error(col2rn(df), "Column '.rn' not found", fixed = TRUE)
+  # and leaves the row names alone
+  expect_equal(rownames(df), c("x", "y"))
 })

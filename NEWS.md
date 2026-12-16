@@ -2,6 +2,8 @@
 
 ## Minor improvements and fixes
 
+* `col2rn()` now errors if the column is not in `data`. Before it silently removed the row names and returned the data.
+* `rn2col()` and `add_rowid()` now error with a clear message if the new column already exists; before, the call failed with "undefined columns selected".
 * `write_latex_tbl()` now escapes all LaTeX special characters (`\ & % $ # _ { } ~ ^`) in column names, row names, and character cells. Before only `_` in names and `%` in cells were escaped, so a cell like `a&b` gave a table that failed to compile.
 * `value()` now returns an empty string for zero-length input; `value(character(0))` returned `"/"`.
 * The default methods of the S3 generics (`fit()`, `tune()`, `get_model_coef()`, etc.) now name the generic correctly in their error message when the call is long or contains a `.`; the message was garbled.
