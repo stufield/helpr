@@ -94,7 +94,7 @@ reference:
       and subsetting elements of objects.
     contents:
     - add_class
-    - convert2df
+    - convert_to_tbl
     - jagged_tbl
     - elements
 

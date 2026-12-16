@@ -1,11 +1,14 @@
 # helpr (development version)
 
+## Breaking changes
+
+* `convert2df()` is renamed `convert_to_tbl()` and now returns a `tibble` (`tbl_df`) in place of a `data.frame`. Replace `convert2df(x)` with `convert_to_tbl(x)`, and call `as.data.frame()` on the result if you need a plain data frame. Row names of a matrix, table, or data frame are kept. Other changes: a `data.frame` is converted without a warning (a `tibble` still gives the "already a" warning); blank names of a partially named vector, and of an unnamed factor, become `v1`, `v2`, ...; a matrix without column names gets `V1`, `V2`, ...; and zero-length input returns an empty tibble in place of an error.
+
 ## Minor improvements and fixes
 
 * `dots_list2()` now keeps every argument when `!!!` is used, e.g. `f(!!!list(a = 1), b = 2)` returned only `a`; `!!!` can also be used more than once.
 * `diff_vecs()` no longer errors when an argument is a long inline call, e.g. `diff_vecs(c("a", "b", ...), y)`; the list names are now built with `deparse1()`.
 * `signal_rule()` now gives a clear error if `text` is not a single string, and sizes the rule correctly when `text` contains colour codes.
-* `convert2df()` now gives default names (`v1`, `v2`, ...) to blank names of a partially named vector, and default `V1`, `V2`, ... column names to a matrix without column names; both gave blank column names. It also returns an empty data frame for zero-length input, which was an error.
 * `col2rn()` now errors if the column is not in `data`. Before it silently removed the row names and returned the data.
 * `rn2col()` and `add_rowid()` now error with a clear message if the new column already exists; before, the call failed with "undefined columns selected".
 * `write_latex_tbl()` now escapes all LaTeX special characters (`\ & % $ # _ { } ~ ^`) in column names, row names, and character cells. Before only `_` in names and `%` in cells were escaped, so a cell like `a&b` gave a table that failed to compile.
