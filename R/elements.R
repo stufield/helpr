@@ -24,7 +24,7 @@
 #' @param lgl `logical(n)`.  A vector or a function
 #'   that returns a logical vector when applied to
 #'   the elements of `x`.
-#' @param ... Named arguments passed to `lgl` if it is a function.
+#' @param ... Additional arguments passed to `lgl` if it is a function.
 #'
 #' @examples
 #' # pass a logical vector
@@ -65,7 +65,7 @@ NULL
 #' @export
 keep_it <- function(x, lgl, ...) {
   if ( is.function(lgl) ) {
-    lgl <- vapply(x, lgl, ..., NA)
+    lgl <- vapply(x, lgl, NA, ...)
   }
   x[!is.na(lgl) & lgl]
 }
@@ -75,7 +75,7 @@ keep_it <- function(x, lgl, ...) {
 #' @export
 discard_it <- function(x, lgl, ...) {
   if ( is.function(lgl) ) {
-    lgl <- vapply(x, lgl, ..., NA)
+    lgl <- vapply(x, lgl, NA, ...)
   }
   x[!(is.na(lgl) | lgl)]
 }

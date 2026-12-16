@@ -20,7 +20,7 @@ compact_it(x)
 that returns a logical vector when applied to
 the elements of \code{x}.}
 
-\item{...}{Named arguments passed to \code{lgl} if it is a function.}
+\item{...}{Additional arguments passed to \code{lgl} if it is a function.}
 }
 \description{
 Alternatives to \code{\link[purrr:keep]{purrr::keep()}}, \code{\link[purrr:keep]{purrr::discard()}},
