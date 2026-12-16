@@ -2,6 +2,7 @@
 
 ## Minor improvements and fixes
 
+* `convert2df()` now gives default names (`v1`, `v2`, ...) to blank names of a partially named vector, and default `V1`, `V2`, ... column names to a matrix without column names; both gave blank column names. It also returns an empty data frame for zero-length input, which was an error.
 * `col2rn()` now errors if the column is not in `data`. Before it silently removed the row names and returned the data.
 * `rn2col()` and `add_rowid()` now error with a clear message if the new column already exists; before, the call failed with "undefined columns selected".
 * `write_latex_tbl()` now escapes all LaTeX special characters (`\ & % $ # _ { } ~ ^`) in column names, row names, and character cells. Before only `_` in names and `%` in cells were escaped, so a cell like `a&b` gave a table that failed to compile.
