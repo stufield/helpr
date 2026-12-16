@@ -24,6 +24,7 @@
 
 ## Maintenance
 
+* Added unit tests for `liter()`, `piter()`, `file_find()`, `dots_list2()`, `calc_qvalue()`, `p_value_FDR()`, and the default methods of the S3 generics.
 * Removed the unused internal functions `add_seq()`, `get_analytes()`, `get_meta()`, and `is_soma_adat()`.
 
 ## Known issues
