@@ -41,6 +41,22 @@ test_that("`helpr_path()` handles empty path edge cases", {
   expect_path_equal(helpr_path(character(0)), character(0))
 })
 
+test_that("`helpr_path()` does not treat 'NA' inside a path as missing", {
+  expect_path_equal(helpr_path("DATA", "NAME.csv"), "DATA/NAME.csv")
+  expect_path_equal(helpr_path("NA", "x"), "NA/x")
+  expect_path_equal(helpr_path("a", c("NANA", "b")), c("a/NANA", "a/b"))
+})
+
+test_that("`helpr_path()` returns `NA` only for elements with a missing part", {
+  expect_path_equal(helpr_path("a", c("b", NA_character_)), c("a/b", NA_character_))
+  expect_path_equal(helpr_path(NA_character_, "b"), NA_character_)
+})
+
+test_that("`helpr_path()` gives zero-length output for any zero-length input", {
+  expect_path_equal(helpr_path(character(0), "a"), character(0))
+  expect_path_equal(helpr_path("a", character(0)), character(0))
+})
+
 test_that("`helpr_path()` correctly propogates NAs", {
   expect_path_equal(helpr_path(NA_character_), NA_character_)
   expect_path_equal(helpr_path("foo", NA_character_), NA_character_)

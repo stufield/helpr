@@ -2,6 +2,7 @@
 
 ## Minor improvements and fixes
 
+* `helpr_path()` now returns `NA` only for elements with a missing input; a path that contains "NA", such as `DATA/NAME.csv`, was returned as `NA`. It also returns a zero-length path when any input has length zero; `helpr_path(character(0), "a")` returned `"/a"`.
 * `enrich_test()`, `info_dir()`, `jagged_tbl()`, and `p_value_FDR()` no longer fail when **tibble** is not installed; **tibble** is now in `Imports` (loaded on first use, not at `library(helpr)`).
 * `ls_dir()`, `write_list()`, `write_latex_tbl()`, and the `plot()` methods for `fdr`, `q_value`, and `mix_k2` objects no longer need **withr**; they use base R and restore the original settings on exit, including after an error.
 
