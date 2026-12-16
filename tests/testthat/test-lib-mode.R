@@ -82,3 +82,35 @@ test_that("warning condition triggered", {
   dir.create(file.path(path, "pkg", "Meta"))   # now looks like a lib
   expect_warning(withr::with_dir(libdir, lib_mode("warning-trigger")), NA)
 })
+
+test_that("`lib_mode()` lists the packages already in the library", {
+  lib <- file.path(libdir, "with-pkgs")
+  # a minimal 'installed' package: `installed.packages()` reads `Meta/package.rds`
+  dir.create(file.path(lib, "fakepkg", "Meta"), recursive = TRUE)
+  desc <- c(Package = "fakepkg", Version = "1.2.3",
+            Built = paste0("R ", getRversion(), "; ; 2024-01-01 00:00:00 UTC; unix"))
+  saveRDS(list(DESCRIPTION = desc), file.path(lib, "fakepkg", "Meta", "package.rds"))
+  withr::local_options(list(signal.quiet = FALSE))
+  withr::defer({
+    if ( is_lib_mode() ) lib_mode(lib)    # leave it OFF
+  })
+  out <- rm_style(capture.output(lib_mode(lib)))
+  expect_true(any(grepl("Analysis mode: ON", out, fixed = TRUE)))
+  expect_true(any(grepl("fakepkg", out, fixed = TRUE) &
+                    grepl("1.2.3", out, fixed = TRUE)))
+  expect_true(is_lib_mode())
+  out <- rm_style(capture.output(lib_mode(lib)))
+  expect_true(any(grepl("Analysis mode: OFF", out, fixed = TRUE)))
+  expect_false(is_lib_mode())
+})
+
+test_that("`lib_mode()` restores the prompt it changed", {
+  lib <- file.path(libdir, "prompt-lib")
+  dir.create(lib)
+  before <- getOption("prompt")
+  withr::local_options(list(prompt = before))   # put back if the test fails
+  lib_mode(lib)
+  expect_match(rm_style(getOption("prompt")), "am-lib >")
+  lib_mode(lib)
+  expect_equal(getOption("prompt"), before)
+})
