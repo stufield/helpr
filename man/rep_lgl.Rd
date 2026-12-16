@@ -10,7 +10,10 @@ rep_lgl(x)
 \item{x}{A vector of values. Can be one of:
 \code{numeric}, \code{character}, \code{factor}, or \code{logical}.
 If the vector is type \code{double} and NA values are present,
-they are first removed.}
+they are first removed. For \code{character} (and \code{factor})
+an \code{NA} is a value of its own, so any \code{NA} gives \code{FALSE}.
+An empty vector, or one with only \code{NA} values (\code{double}),
+gives \code{FALSE}.}
 }
 \value{
 \code{logical(1)}.

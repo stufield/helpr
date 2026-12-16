@@ -7,7 +7,10 @@
 #' @param x A vector of values. Can be one of:
 #'   `numeric`, `character`, `factor`, or `logical`.
 #'   If the vector is type `double` and NA values are present,
-#'   they are first removed.
+#'   they are first removed. For `character` (and `factor`)
+#'   an `NA` is a value of its own, so any `NA` gives `FALSE`.
+#'   An empty vector, or one with only `NA` values (`double`),
+#'   gives `FALSE`.
 #' @return `logical(1)`.
 #' @author Stu Field
 #' @seealso [rep()], [isTRUE()], [all.equal()]
@@ -30,19 +33,20 @@ rep_lgl <- function(x) UseMethod("rep_lgl")
 #' @noRd
 #' @export
 rep_lgl.numeric <- function(x) {
-  if ( all(floor(x) == x, na.rm = TRUE) ) {
-    # if integer
-    isTRUE(diff(range(x, na.rm = TRUE)) == 0)
-  } else {
-    # if double
-    isTRUE(diff(range(x, na.rm = TRUE)) < .Machine$double.eps^0.5)
+  x <- x[!is.na(x)]   # NaN too
+  if ( length(x) == 0L ) {
+    return(FALSE)     # nothing to compare; was FALSE, but with 2 warnings
   }
+  # equal, or within a tolerance for doubles. `x == x[1L]` is needed too:
+  # `Inf - Inf` is `NaN`, so `rep_lgl(c(Inf, Inf))` was FALSE
+  isTRUE(all(x == x[1L] | abs(x - x[1L]) < sqrt(.Machine$double.eps)))
 }
 
 #' @noRd
 #' @export
 rep_lgl.character <- function(x) {
-  isTRUE(all(vapply(x, function(.i) .i == x[1L], NA)))
+  # `NA` is a value here: any `NA` makes the result FALSE (see ?rep_lgl)
+  length(x) > 0L && isTRUE(all(x == x[1L]))
 }
 
 #' @noRd
