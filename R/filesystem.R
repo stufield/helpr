@@ -79,17 +79,13 @@ as_helpr_path <- function(x) {
 #' @noRd
 #' @export
 `+.helpr_path` <- function(e1, e2) {
-  e1 <- path.expand(e1)
-  x <- paste0(e1, "/", e2)
-  as_helpr_path(x)
+  join_path(e1, e2)
 }
 
 #' @noRd
 #' @export
 `/.helpr_path` <- function(e1, e2) {
-  e1 <- path.expand(e1)
-  x <- paste0(e1, "/", e2)
-  as_helpr_path(x)
+  join_path(e1, e2)
 }
 
 #' @noRd
@@ -102,6 +98,19 @@ as_helpr_path <- function(x) {
 #' @export
 `[[.helpr_path` <- function(x, i, ...) {
   as_helpr_path(NextMethod("["))
+}
+
+# Join 2 paths with "/", as `helpr_path()` does: a missing part gives `NA`
+# (was "a/NA") and a zero-length part gives a zero-length path (was "a/").
+join_path <- function(e1, e2) {
+  e1 <- path.expand(e1)
+  if ( length(e1) == 0L || length(e2) == 0L ) {
+    return(as_helpr_path(character(0)))
+  }
+  n <- max(length(e1), length(e2))
+  x <- paste0(e1, "/", e2)
+  x[is.na(rep_len(e1, n)) | is.na(rep_len(e2, n))] <- NA_character_
+  as_helpr_path(x)
 }
 
 pillar_shaft.helpr_path <- function(x, ..., min_width = 15) {

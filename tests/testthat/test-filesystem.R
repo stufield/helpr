@@ -381,3 +381,28 @@ test_that("`byte_units` does not mask `base::units()`", {
   expect_false(exists("units", envir = asNamespace("helpr"), inherits = FALSE))
   expect_true(exists("byte_units", envir = asNamespace("helpr"), inherits = FALSE))
 })
+
+test_that("the `/` and `+` operators give `NA` for a missing part", {
+  # was "a/NA" and "NA/b"
+  p <- as_helpr_path("a")
+  expect_path_equal(p / NA_character_, NA_character_)
+  expect_path_equal(p + NA_character_, NA_character_)
+  expect_path_equal(as_helpr_path(NA_character_) / "b", NA_character_)
+  expect_path_equal(p / c("b", NA), c("a/b", NA))
+  expect_path_equal(as_helpr_path(c("a", NA)) / "b", c("a/b", NA))
+})
+
+test_that("the `/` and `+` operators give a zero-length path for empty input", {
+  p <- as_helpr_path("a")
+  expect_path_equal(p / character(0), character(0))
+  expect_path_equal(as_helpr_path(character(0)) / "b", character(0))
+  expect_s3_class(p / character(0), "helpr_path")
+})
+
+test_that("the `/` and `+` operators join, recycle, and expand `~`", {
+  p <- as_helpr_path("a")
+  expect_path_equal(p / "b" / "c", "a/b/c")
+  expect_path_equal(p + "b", "a/b")
+  expect_path_equal(p / c("b", "c"), c("a/b", "a/c"))
+  expect_path_equal(as_helpr_path("~") / "x", file.path(path.expand("~"), "x"))
+})
