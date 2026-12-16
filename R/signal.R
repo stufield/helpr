@@ -52,7 +52,9 @@ value <- function(x) {
     #   accident. Candidate fix: an explicit `path = FALSE` argument, set
     #   to TRUE by the callers that pass directories (lib_mode, write_text).
     ispath <- is.dir(x) | grepl("/$", x)
-    if ( all(ispath) ) {
+    # `all()` of an empty vector is TRUE, which made `value(character(0))`
+    # return "/"; zero-length input must stay empty
+    if ( length(x) > 0L && all(ispath) ) {
       x <- paste0(x, "/")
       x <- gsub("//", "/", x)
       x <- encodeString(x)
