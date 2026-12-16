@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `get_compression()` now errors with "File not found" for a missing file or directory (a warning and "cannot open the connection" before), and now returns `"none"` for an uncompressed `*.rds` file; it returned `"unknown"`.
 * `pad()` no longer escapes its input (a newline became the 2 characters `\n` and a backslash was doubled) and keeps `NA` as `NA` (was `"<NA>"`). `show_symbols()` therefore prints the ASCII mustache correctly as `/\/`, not `/\\/`.
 * `info_dir()` now returns a zero-row `tibble` with the usual columns for an empty directory; it returned `character(0)`.
 * `ls_dir()` now errors if `dir` is not a single path. A vector of directories returned only the first directory's paths with their prefix.
