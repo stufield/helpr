@@ -6,6 +6,7 @@
 
 ## Minor improvements and fixes
 
+* `normal_k2_mixture()` now takes the variances of each component about the updated means in its EM step, as in the cited reference (Hastie, Tibshirani and Friedman, Algorithm 8.1). It was about the previous means; results agree to the convergence tolerance, but the first iterations are now faster and the log-likelihood is guaranteed not to decrease.
 * `dots_list2()` now keeps every argument when `!!!` is used, e.g. `f(!!!list(a = 1), b = 2)` returned only `a`; `!!!` can also be used more than once.
 * `diff_vecs()` no longer errors when an argument is a long inline call, e.g. `diff_vecs(c("a", "b", ...), y)`; the list names are now built with `deparse1()`.
 * `signal_rule()` now gives a clear error if `text` is not a single string, and sizes the rule correctly when `text` contains colour codes.
