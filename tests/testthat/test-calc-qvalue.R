@@ -80,3 +80,28 @@ test_that("`calc_qvalue()` rejects a `lambda` vector outside [0, 1)", {
   expect_error(calc_qvalue(x, lambda = c(0, 0.2, 0.4, 1.5)),
                "Invalid choice of `lambda", fixed = TRUE)
 })
+
+test_that("`lambda_eval` sets where `pi0` is evaluated", {
+  q_lo <- calc_qvalue(x, lambda_eval = 0.5)
+  expect_equal(q_lo$lambda_eval, 0.5)
+  expect_equal(q$lambda_eval, max(q$lambda))      # the default
+  expect_false(isTRUE(all.equal(q_lo$pi0, q$pi0)))
+  expect_equal(q_lo$pi0, predict(q_lo$spline_fit, 0.5)$y)
+})
+
+test_that("`calc_qvalue()` records the call, `m`, and the original p-values", {
+  expect_equal(q$m, length(x))
+  expect_equal(q$p_value, x)
+  expect_equal(q$call[[1L]], quote(calc_qvalue))
+})
+
+test_that("`plot.q_value()` works for a scalar `lambda` and for large q-values", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_no_error(plot(calc_qvalue(x, lambda = 0.5)))
+  # all q-values above `rng[2]`: the range is reset to the smallest ones
+  p_hi <- withr::with_seed(3, runif(200, 0.4, 1))
+  expect_gt(min(calc_qvalue(p_hi)$q_value), 0.25)
+  expect_no_error(plot(calc_qvalue(p_hi)))
+  expect_no_error(plot(q, rng = c(0, 0.1)))
+})
