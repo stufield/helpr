@@ -68,7 +68,9 @@ x %[[% y
 
 - `x %[[% y`: Extracts the `i^th` element for each of `n` elements of a
   list or data frame, returning either a vector of length `n` or a
-  single row data frame with `n` columns. More efficient alias for
+  single row data frame with `n` columns. For a list, `y` must select
+  exactly 1 value of the same type from each element, else an error (the
+  result is `NULL` for an empty list). More efficient alias for
   `purrr::map_*(x, y)`.
 
 ## See also

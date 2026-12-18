@@ -21,7 +21,10 @@ get_outliers(
 
 - x:
 
-  \`numeric(n). A vector of values to evaluate.
+  `numeric(n)`. A vector of values to evaluate. The fold-change
+  criterion of the non-parametric method assumes positive values (e.g.
+  RFU, counts), as it uses `x / median(x)`; it is not meaningful for
+  values around or below zero.
 
 - n_sigma:
 

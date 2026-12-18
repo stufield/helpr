@@ -111,8 +111,8 @@ objects.
 
 - [`add_class()`](https://stufield.github.io/helpr/dev/reference/add_class.md)
   : Add a Class to an Object
-- [`convert2df()`](https://stufield.github.io/helpr/dev/reference/convert2df.md)
-  : Convert R Objects to a Data Frame
+- [`convert_to_tbl()`](https://stufield.github.io/helpr/dev/reference/convert_to_tbl.md)
+  : Convert R Objects to a Tibble
 - [`jagged_tbl()`](https://stufield.github.io/helpr/dev/reference/jagged_tbl.md)
   : Create a Jagged Tibble
 - [`keep_it()`](https://stufield.github.io/helpr/dev/reference/elements.md)

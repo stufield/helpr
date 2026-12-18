@@ -65,12 +65,12 @@ be_hard(.f, ...)
 
 ## purrr analogues
 
-|              |                                                                          |
-|--------------|--------------------------------------------------------------------------|
-| helpr        | purrr                                                                    |
-| `be_safe()`  | [`purrr::safely()`](https://purrr.tidyverse.org/reference/safely.html)   |
+|  |  |
+|----|----|
+| helpr | purrr |
+| `be_safe()` | [`purrr::safely()`](https://purrr.tidyverse.org/reference/safely.html) |
 | `be_quiet()` | [`purrr::quietly()`](https://purrr.tidyverse.org/reference/quietly.html) |
-| `be_hard()`  | [`purrr::partial()`](https://purrr.tidyverse.org/reference/partial.html) |
+| `be_hard()` | [`purrr::partial()`](https://purrr.tidyverse.org/reference/partial.html) |
 
 ## Examples
 

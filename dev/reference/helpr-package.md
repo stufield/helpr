@@ -1,8 +1,8 @@
 # helpr: Helper Utilities for R
 
 The helpr package contains numerous helpers, wrappers, and utilities
-used throughout the my analysis suite. It intentionally favors base R
-over higher level \*tidyverse\* to minimize imports.
+used throughout my analysis suite. It intentionally favors base R over
+higher level \*tidyverse\* to minimize imports.
 
 ## See also
 

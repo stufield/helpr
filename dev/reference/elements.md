@@ -35,7 +35,7 @@ compact_it(x)
 
 - ...:
 
-  Named arguments passed to `lgl` if it is a function.
+  Additional arguments passed to `lgl` if it is a function.
 
 ## Details
 
@@ -53,10 +53,10 @@ replacement in most cases.
 
 ## purrr analogues
 
-|                |                                                                       |
-|----------------|-----------------------------------------------------------------------|
-| helpr          | purrr                                                                 |
-| `keep_it()`    | [`purrr::keep()`](https://purrr.tidyverse.org/reference/keep.html)    |
+|  |  |
+|----|----|
+| helpr | purrr |
+| `keep_it()` | [`purrr::keep()`](https://purrr.tidyverse.org/reference/keep.html) |
 | `discard_it()` | [`purrr::discard()`](https://purrr.tidyverse.org/reference/keep.html) |
 | `compact_it()` | [`purrr::compact()`](https://purrr.tidyverse.org/reference/keep.html) |
 
