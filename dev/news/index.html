@@ -40,8 +40,18 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="helpr-development-version">helpr (development version)<a class="anchor" aria-label="anchor" href="#helpr-development-version"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
 <ul><li>
-</li></ul></div>
+<code><a href="../reference/unit-help.html">expect_snapshot_plot()</a></code> is now superseded. It stops with a message to use <code>vdiffr::expect_doppelganger()</code> instead, which takes a title followed by a plot param. This change makes figure snapshots more platform stable between macOS and Linux.
+<ul><li>the internal <code>save_fig()</code> was also removed.</li>
+</ul></li>
+</ul></div>
+<div class="section level3">
+<h3 id="minor-improvements-and-fixes-development-version">Minor improvements and fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-fixes-development-version"></a></h3>
+<ul><li>Fix the spelling of “superseded” in the message of <code><a href="../reference/unit-help.html">expect_error_free()</a></code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.4" id="helpr-004">helpr 0.0.4<a class="anchor" aria-label="anchor" href="#helpr-004"></a></h2>
 <div class="section level3">

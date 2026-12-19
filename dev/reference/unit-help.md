@@ -18,7 +18,7 @@ skip_on_check()
 
 skip_on_test()
 
-expect_snapshot_plot(code, name, type = c("png", "pdf"), ...)
+expect_snapshot_plot(...)
 ```
 
 ## Arguments
@@ -26,20 +26,9 @@ expect_snapshot_plot(code, name, type = c("png", "pdf"), ...)
 - ...:
 
   Arguments passed to
-  [`testthat::expect_no_error()`](https://testthat.r-lib.org/reference/expect_no_error.html)
-  or the logical `gg =` param if in `expect_snapshot_plot()`.
-
-- code:
-
-  The code to execute.
-
-- name:
-
-  `character(1)`. A temporary file name to use during the test.
-
-- type:
-
-  `character(1)`. Either `"png"` or `"pdf"`.
+  [`testthat::expect_no_error()`](https://testthat.r-lib.org/reference/expect_no_error.html).
+  `expect_snapshot_plot()` takes none: it stops with the advice to use
+  `vdiffr::expect_doppelganger()`.
 
 ## References
 

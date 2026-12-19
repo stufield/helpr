@@ -53,7 +53,7 @@ foo(a = 2, b = 4, fun = function(x) mean(x))
 #> $fun
 #> function (x) 
 #> mean(x)
-#> <environment: 0xad6ab52a0>
+#> <environment: 0x7236c86d0>
 #> 
 
 foo(data.frame(a = 1, b = 2), data.frame(a = 8, b = 4))
@@ -78,6 +78,6 @@ foo(!!!args)
 #> $fun
 #> function (x) 
 #> mean(x)
-#> <environment: 0xad6ab52a0>
+#> <environment: 0x7236c86d0>
 #> 
 ```

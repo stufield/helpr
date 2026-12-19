@@ -56,10 +56,10 @@ Stu Field
 tmp <- lapply(LETTERS[1:5], function(x) rnorm(10, mean = 10, sd = 3))
 names(tmp) <- LETTERS[1:5]
 write_list(tmp, file = tempfile(fileext = ".csv"))
-#> ✓ Writing 'tmp' to: '/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T//RtmpDNPuAr/fileec865ccd4fb.csv'
+#> ✓ Writing 'tmp' to: '/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T//RtmpIp1bAC/file2a8242fefde8.csv'
 
 # with a data frame in list
 tmp$mtcars <- head(mtcars, 10)
 write_list(tmp, file = tempfile(fileext = ".csv"))
-#> ✓ Writing 'tmp' to: '/var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T//RtmpDNPuAr/fileec86ab2def3.csv'
+#> ✓ Writing 'tmp' to: '/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T//RtmpIp1bAC/file2a8272cfacb4.csv'
 ```

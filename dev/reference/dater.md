@@ -28,9 +28,9 @@ The current date in `YYYY-MM-DD` format (default).
 ``` r
 # with default format
 dater()
-#> [1] "2026-12-18"
+#> [1] "2026-12-19"
 
 # pass alternative format
 dater("%Y-%m-%d || %H:%M:%S")
-#> [1] "2026-12-18 || 20:22:50"
+#> [1] "2026-12-19 || 20:44:10"
 ```
