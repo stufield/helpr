@@ -2,8 +2,15 @@
 
 ## Breaking changes
 
-* `expect_snapshot_plot()` is deprecated, use
-  `vdiffr::expect_doppelganger()` instead.
+* `expect_snapshot_plot()` is now superseded. It stops with a message
+  to use `vdiffr::expect_doppelganger()` instead, which takes a
+  title followed by a plot param. This change makes figure snapshots
+  more platform stable between macOS and Linux.
+  - the internal `save_fig()` was also removed.
+
+## Minor improvements and fixes
+
+* Fix the spelling of "superseded" in the message of `expect_error_free()`.
 
 
 # helpr 0.0.4
