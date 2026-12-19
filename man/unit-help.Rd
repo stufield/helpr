@@ -13,17 +13,12 @@ skip_on_check()
 
 skip_on_test()
 
-expect_snapshot_plot(code, name, type = c("png", "pdf"), ...)
+expect_snapshot_plot(...)
 }
 \arguments{
-\item{...}{Arguments passed to \code{\link[testthat:expect_no_error]{testthat::expect_no_error()}} or
-the logical \verb{gg =} param if in \code{\link[=expect_snapshot_plot]{expect_snapshot_plot()}}.}
-
-\item{code}{The code to execute.}
-
-\item{name}{\code{character(1)}. A temporary file name to use during the test.}
-
-\item{type}{\code{character(1)}. Either \code{"png"} or \code{"pdf"}.}
+\item{...}{Arguments passed to \code{\link[testthat:expect_no_error]{testthat::expect_no_error()}}.
+\code{\link[=expect_snapshot_plot]{expect_snapshot_plot()}} takes none: it stops with the advice to use
+\code{vdiffr::expect_doppelganger()}.}
 }
 \description{
 Manage whether certain tests are skipped during

@@ -1,6 +1,10 @@
 # helpr (development version)
 
-*
+## Breaking changes
+
+* `expect_snapshot_plot()` is deprecated, use
+  `vdiffr::expect_doppelganger()` instead.
+
 
 # helpr 0.0.4
 

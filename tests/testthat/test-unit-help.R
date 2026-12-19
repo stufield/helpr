@@ -6,7 +6,7 @@ magic <- function(path, n = 4L) paste(readBin(path, "raw", n), collapse = " ")
 # Testing ----
 test_that("`expect_error_free()` runs the code and points to its replacement", {
   out <- capture.output(res <- expect_error_free(1 + 1), type = "output")
-  expect_true(any(grepl("superceded", out)))
+  expect_true(any(grepl("superseded", out)))
   expect_true(any(grepl("testthat::expect_no_error()", out, fixed = TRUE)))
   # it still fails on an error
   expect_failure(
@@ -54,8 +54,18 @@ test_that("`save_fig()` closes the device it opened", {
   expect_equal(length(dev.list()), n)   # nolint: undesirable_linter.
 })
 
-test_that("`expect_snapshot_plot()` validates `type`, skips on mac and windows", {
-  expect_error(expect_snapshot_plot(plot(1), "x", type = "jpg"), "should be one of")
-  skip_if_not(Sys.info()[["sysname"]] %in% c("Darwin", "Windows"))
-  expect_condition(expect_snapshot_plot(plot(1), "x", gg = FALSE), class = "skip")
+test_that("`expect_snapshot_plot()` stops and points to `vdiffr`", {
+  expect_error(
+    expect_snapshot_plot(plot(1), "x"),
+    "vdiffr::expect_doppelganger(title, fig)",
+    fixed = TRUE
+  )
+  # one message, whatever the old arguments, and it does not draw anything
+  expect_error(expect_snapshot_plot(plot(1), "x", type = "pdf"),
+               "has been superseded")
+  expect_error(expect_snapshot_plot(), "has been superseded")
+  # no call and no empty line in the error
+  err <- tryCatch(expect_snapshot_plot(), error = identity)
+  expect_null(conditionCall(err))
+  expect_match(conditionMessage(err), "^`helpr::expect_snapshot_plot")
 })
