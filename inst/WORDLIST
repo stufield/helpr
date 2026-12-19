@@ -1,7 +1,6 @@
 Benjamini
 Biometrics
 calc
-CCC
 CMD
 Codecov
 extensibility
@@ -15,14 +14,12 @@ param
 PNAS
 proteomic
 purrr
-reproducibility
 Storey
 stringr
 tibble
 testthat
 Tibshirani
 tidyverse
-Vectorized
 UI
 RFU
 withr
